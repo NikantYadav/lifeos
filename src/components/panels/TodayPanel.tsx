@@ -2,7 +2,8 @@
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { currentSchedIndex, rowsForWeek, weekLetter } from '@/lib/dates';
-import { AppState, DayEntry, Plan, SchedRow } from '@/lib/types';
+import { AppState, DayEntry } from '@/lib/types';
+import { buildActivities, isHealthActivity } from '@/lib/activities';
 import Glance from '../Glance';
 import HabitList from '../HabitList';
 import type { Tab } from '../Nav';
@@ -82,39 +83,6 @@ function ActivityRow({
       )}
     </div>
   );
-}
-
-/** One activity-list row: a check key plus the label/sub text to show. */
-interface Activity {
-  key: string;
-  label: string;
-  sub?: string;
-  /** The plan this activity's details live in, when one shares its id. */
-  planId?: string;
-}
-
-/**
- * Today's activity list: every key-block schedule row for this day of week,
- * in schedule order, plus any `state.checks` entries whose key isn't already
- * covered by one of those rows (protein, skin, etc. have no schedule row on
- * every day, so they'd otherwise never surface as a toggle).
- */
-function buildActivities(rows: SchedRow[], checks: AppState['checks'], plans: Plan[]): Activity[] {
-  const planIds = new Set(plans.map((p) => p.id));
-  const fromSchedule: Activity[] = [];
-  const seen = new Set<string>();
-
-  for (const [, title, note, isKeyBlock, planId] of rows) {
-    if (!isKeyBlock || !planId || seen.has(planId)) continue;
-    seen.add(planId);
-    fromSchedule.push({ key: planId, label: title, sub: note || undefined, planId: planIds.has(planId) ? planId : undefined });
-  }
-
-  const fromChecks: Activity[] = checks
-    .filter(([k]) => !seen.has(k))
-    .map(([k, lbl, sub]) => ({ key: k, label: lbl, sub: sub || undefined, planId: planIds.has(k) ? k : undefined }));
-
-  return [...fromSchedule, ...fromChecks];
 }
 
 function mins(t: string): number {
@@ -264,22 +232,39 @@ export default function TodayPanel({
           badge={`${doneCount} / ${activities.length}`}
           alert={left > 0}
         >
-          <div className="chk-compact-list">
-            {ordered.map(({ key, label: lbl, planId }) => (
-              <ActivityRow
-                key={key}
-                checkKey={key}
-                label={lbl}
-                done={!!day.c[key]}
-                onToggle={() => toggleCheck(key)}
-                state={state}
-                update={update}
-                todayKey={todayKey}
-                planId={planId}
-                onOpenPlan={onOpenPlan}
-              />
+          {[
+            { name: 'Health', items: ordered.filter(isHealthActivity), link: true },
+            { name: 'Everything else', items: ordered.filter((a) => !isHealthActivity(a)), link: false },
+          ]
+            .filter((g) => g.items.length)
+            .map((g) => (
+              <div key={g.name} className="act-group">
+                <div className="act-group-head">
+                  {g.link ? (
+                    <button className="act-group-link" onClick={() => onNavigate('health')}>{g.name} →</button>
+                  ) : (
+                    <span>{g.name}</span>
+                  )}
+                  <span>{g.items.filter((a) => day.c[a.key]).length} / {g.items.length}</span>
+                </div>
+                <div className="chk-compact-list">
+                  {g.items.map(({ key, label: lbl, planId }) => (
+                    <ActivityRow
+                      key={key}
+                      checkKey={key}
+                      label={lbl}
+                      done={!!day.c[key]}
+                      onToggle={() => toggleCheck(key)}
+                      state={state}
+                      update={update}
+                      todayKey={todayKey}
+                      planId={planId}
+                      onOpenPlan={onOpenPlan}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
-          </div>
         </Card>
 
         <Card
@@ -292,7 +277,7 @@ export default function TodayPanel({
           {isSunday && <div id="n-review"><SundayReview state={state} update={update} curWeek={curWeek} /></div>}
           <div id="n-habits"><HabitList state={state} update={update} todayKey={todayKey} today={today} /></div>
           <div id="n-tasks"><TaskList state={state} update={update} todayKey={todayKey} curWeek={curWeek} /></div>
-          <div id="n-miles"><MilestonePrompt state={state} update={update} todayKey={todayKey} today={today} /></div>
+          <div id="n-miles"><MilestonePrompt state={state} update={update} todayKey={todayKey} today={today} limit={3} /></div>
         </Card>
 
         <Card id="b-life" title="Life">

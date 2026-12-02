@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { currentWeekIndex } from '@/lib/dates';
 import { AppState, newId, Plan } from '@/lib/types';
 
@@ -27,13 +28,18 @@ export default function MilestonePrompt({
   update,
   todayKey,
   today,
+  limit,
 }: {
   state: AppState;
   update: (fn: (draft: AppState) => void) => void;
   todayKey: string;
   today: Date;
+  /** Show only this many (oldest first) until expanded. */
+  limit?: number;
 }) {
-  const due = dueMilestones(state, today);
+  const [all, setAll] = useState(false);
+  const due = dueMilestones(state, today).sort((a, b) => a.week - b.week);
+  const shown = limit && !all ? due.slice(0, limit) : due;
   if (due.length === 0) return null;
 
   const record = (m: DueMilestone, status: 'hit' | 'partial' | 'missed') => {
@@ -51,8 +57,8 @@ export default function MilestonePrompt({
 
   return (
     <div className="prompt-list">
-      <h2>Milestone check-in</h2>
-      {due.map((m) => (
+      <h2>Milestone check-in{due.length > 1 ? ` (${due.length})` : ''}</h2>
+      {shown.map((m) => (
         <div className="prompt-row" key={`${m.plan.id}-${m.week}`}>
           <div className="prompt-body">
             <div className="prompt-title">{m.plan.name} — week {m.week + 1}</div>
@@ -65,6 +71,9 @@ export default function MilestonePrompt({
           </div>
         </div>
       ))}
+      {shown.length < due.length && (
+        <button className="more-link" onClick={() => setAll(true)}>Show all {due.length}</button>
+      )}
     </div>
   );
 }

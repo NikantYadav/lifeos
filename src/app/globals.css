@@ -617,3 +617,32 @@ details.history-disclosure > summary::-webkit-details-marker { display: none; }
   .chat-input { position: static; }
 }
 .bcard .glance .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ── Quiet scrollbars: thin, no arrows, themed ── */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
+*:hover { scrollbar-color: color-mix(in srgb, var(--ink) 38%, transparent) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 20%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 40%, transparent); background-clip: content-box; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Today: health/other activity groups */
+.act-group-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.act-group + .act-group { border-top: 1px solid var(--rule); }
+.act-group-link { background: none; border: none; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--go); }
+.act-group-link:hover { text-decoration: underline; }
+
+/* Needs you: one line per item so the whole list fits */
+#b-needs .prompt-list { gap: 4px; }
+#b-needs .prompt-row { flex-wrap: nowrap; padding: 5px 6px 5px 10px; gap: 8px; border-radius: 8px; }
+#b-needs .prompt-row .prompt-body { flex: 1 1 auto; min-width: 0; }
+#b-needs .prompt-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#b-needs .prompt-sub { display: none; }
+#b-needs .prompt-row input { display: block; margin-top: 4px; }
+#b-needs .prompt-actions { gap: 4px; }
+#b-needs .prompt-actions button { min-height: 26px; padding: 2px 8px; font-size: 11.5px; border-radius: 6px; }
+.more-link { align-self: flex-start; background: none; border: none; padding: 2px 0; font-size: 12px; font-weight: 600; color: var(--go); }
+#panel-health .stats + .section-head { margin-top: 22px; }
+#panel-health .chk-compact-why { align-self: center; padding-top: 0; padding-bottom: 0; display: flex; align-items: center; }

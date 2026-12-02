@@ -5,6 +5,8 @@ import { fromIso } from '@/lib/dates';
 import { healthLogFor, recentAverage } from '@/lib/life';
 import { AppState, HealthLog, newId } from '@/lib/types';
 import BodyPanel from './BodyPanel';
+import { buildActivities, isHealthActivity } from '@/lib/activities';
+import { currentWeekIndex, rowsForWeek, weekDates, weekLetter } from '@/lib/dates';
 
 type Update = (fn: (draft: AppState) => void) => void;
 
@@ -28,6 +30,20 @@ export default function HealthPanel({
   const [date, setDate] = useState('');
 
   const log = healthLogFor(state, todayKey);
+
+  // Today's body/training activities from the timetable and checklist: same ticks as on Today.
+  const wi = currentWeekIndex(today, state.startDate);
+  const rows = rowsForWeek(state.schedule[today.getDay()]?.[1] ?? [], weekLetter(wi));
+  const bodyActs = buildActivities(rows, state.checks, state.plans).filter(isHealthActivity);
+  const dayC = state.days[todayKey]?.c ?? {};
+  const weekKeys = wi >= 0 ? weekDates(wi, state.startDate).filter((k) => k <= todayKey) : [];
+  const weekDone = (key: string) => weekKeys.filter((k) => state.days[k]?.c[key]).length;
+  const toggle = (key: string) =>
+    update((draft) => {
+      const d = draft.days[todayKey] ?? { c: {}, n: {} };
+      d.c = { ...d.c, [key]: !d.c[key] };
+      draft.days[todayKey] = d;
+    });
 
   /** Upsert today's log, then apply `fn`; an empty log (no measure, no note) is removed. */
   const setLog = (fn: (l: HealthLog) => void) =>
@@ -83,6 +99,26 @@ export default function HealthPanel({
             <div className="stat"><span>Energy, 7-day avg</span><b>{num(recentAverage(state, today, 'energy'))}<small> / 5</small></b></div>
             <div className="stat"><span>Exercise, 7-day avg</span><b>{num(recentAverage(state, today, 'workout'), 0)}<small> min</small></b></div>
           </div>
+
+          {bodyActs.length > 0 && (
+            <>
+              <div className="section-head">
+                <h2>Training and body today</h2>
+                <span className="today-count">{bodyActs.filter((a) => dayC[a.key]).length} / {bodyActs.length} done</span>
+              </div>
+              <div className="chk-compact-list">
+                {bodyActs.map((a) => (
+                  <div className="chk-compact" key={a.key}>
+                    <button className={'chk-compact-btn' + (dayC[a.key] ? ' on' : '')} aria-pressed={!!dayC[a.key]} onClick={() => toggle(a.key)}>
+                      <i />
+                      <span>{a.label}</span>
+                    </button>
+                    <span className="chk-compact-why" title="Days done this week">{weekDone(a.key)}× this week</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
           <h2>Today</h2>
           <div className="card form-card">
