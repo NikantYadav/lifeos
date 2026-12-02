@@ -1,7 +1,7 @@
 'use client';
 
 import { daysBetween, fromIso, iso } from '@/lib/dates';
-import { contactOverdue, daysToBirthday, formatINR, healthLogFor, monthOf, monthSummary, nextStep, recentAverage } from '@/lib/life';
+import { contactOverdue, daysToBirthday, healthLogFor, nextStep, recentAverage } from '@/lib/life';
 import { AppState } from '@/lib/types';
 import type { Tab } from './Nav';
 
@@ -20,10 +20,6 @@ export default function Glance({
   // Goals
   const activeGoals = state.goals.filter((g) => g.status === 'active');
   const focus = activeGoals.map((g) => ({ g, step: nextStep(g) })).find((x) => x.step);
-
-  // Money
-  const sum = monthSummary(state, monthOf(todayKey));
-  const budgetTotal = Object.values(state.budgets).reduce((a, b) => a + b, 0);
 
   // Health
   const log = healthLogFor(state, todayKey);
@@ -55,24 +51,6 @@ export default function Glance({
         )}
       </button>
 
-      <button className="tile" onClick={() => onNavigate('money')}>
-        <span className="tile-k">Money · this month</span>
-        {state.transactions.length === 0 ? (
-          <span className="tile-v quiet">Nothing logged</span>
-        ) : (
-          <>
-            <span className="tile-v">{formatINR(sum.expense)} spent</span>
-            {budgetTotal > 0 && (
-              <span className={'tile-s' + (sum.expense > budgetTotal ? ' late' : '')}>
-                {sum.expense > budgetTotal
-                  ? `${formatINR(sum.expense - budgetTotal)} over budget`
-                  : `${formatINR(budgetTotal - sum.expense)} left in budget`}
-              </span>
-            )}
-          </>
-        )}
-      </button>
-
       <button className="tile" onClick={() => onNavigate('health')}>
         <span className="tile-k">Health</span>
         <span className={'tile-v' + (log ? '' : ' quiet')}>{log ? 'Logged today' : 'Not logged today'}</span>
@@ -86,7 +64,7 @@ export default function Glance({
       </button>
 
       <button className="tile" onClick={() => onNavigate('family')}>
-        <span className="tile-k">Family</span>
+        <span className="tile-k">Family &amp; friends</span>
         {state.familyMembers.length === 0 && familyOpen.length === 0 ? (
           <span className="tile-v quiet">Nobody added</span>
         ) : (

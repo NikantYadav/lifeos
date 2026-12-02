@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import InstallSettings from './InstallSettings';
 
 export type Tab =
-  | 'today' | 'goals' | 'health' | 'money' | 'family' | 'people'
+  | 'today' | 'chat' | 'goals' | 'health' | 'family'
   | 'timetable' | 'plans' | 'week' | 'phases';
 
 export const TAB_TITLES: Record<Tab, string> = {
   today: 'Today',
+  chat: 'Ask AI',
   goals: 'Goals',
   health: 'Health',
-  money: 'Money',
-  family: 'Family',
-  people: 'People',
+  family: 'Family & friends',
   timetable: 'Timetable',
   plans: 'Plans',
   week: 'Scorecard',
@@ -21,12 +20,12 @@ export const TAB_TITLES: Record<Tab, string> = {
 };
 
 const GROUPS: { label?: string; items: Tab[] }[] = [
-  { items: ['today'] },
-  { label: 'Life', items: ['goals', 'health', 'money', 'family', 'people'] },
+  { items: ['today', 'chat'] },
+  { label: 'Life', items: ['goals', 'health', 'family'] },
   { label: 'Plan', items: ['timetable', 'plans', 'week', 'phases'] },
 ];
 
-const PRIMARY: Tab[] = ['today', 'goals', 'health', 'money'];
+const PRIMARY: Tab[] = ['today', 'chat', 'goals', 'health'];
 
 const svg = (children: React.ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -36,11 +35,10 @@ const svg = (children: React.ReactNode) => (
 
 const ICONS: Record<Tab, React.ReactNode> = {
   today: svg(<><rect x="3.5" y="4.5" width="17" height="16" rx="3" /><path d="M3.5 9.5h17M8 3v3M16 3v3" /></>),
+  chat: svg(<><path d="M4.5 6.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H10l-4.5 4v-4a3 3 0 0 1-1-2.2Z" /><path d="M12 7.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9Z" /></>),
   goals: svg(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>),
   health: svg(<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z" />),
-  money: svg(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16.5 14.5h.01" /></>),
   family: svg(<><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10.5V19h12v-8.5" /><path d="M10 19v-4.5h4V19" /></>),
-  people: svg(<><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5" /><circle cx="17" cy="9.5" r="2.3" /><path d="M15.7 14.3c1.9.3 3.4 1.8 4 4.7" /></>),
   timetable: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>),
   plans: svg(<><path d="M6 3.5h9l4 4v13H6z" /><path d="M9 11h6M9 15h6" /></>),
   week: svg(<path d="M5 19V10M12 19V5M19 19v-6" />),

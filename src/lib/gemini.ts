@@ -55,6 +55,8 @@ export const REVIEW_RESPONSE_SCHEMA = {
 export function buildReviewPrompt(context: ReviewContext): string {
   return `You are drafting a factual weekly plan-diff proposal for a personal self-improvement tracker. You are not writing motivational content.
 
+The data's "life" section (goals, health, family and friends) is read-only context: no diff kind changes it, but you may cite it in reasons (e.g. poor sleep explaining missed gym days, a goal a task should serve).
+
 There are five kinds of diff you may propose:
 1. kind "plan" — change a plan's "aim", "when", "where", "how", "quota", "warn", or "milestones" field. Set planId and field. Never propose a change to a plan's "bad" or "ask" fields — they do not appear as valid "field" values and any diff naming them will be discarded. For field "milestones", put the COMPLETE replacement list in the structured "milestones" array ([{week, description}], weeks 0-based as in the data, weeks 0-30, description max 200 chars, max 20 entries), starting from that plan's current milestones in the data; do not use "after" for milestones.
 2. kind "schedule" — change a schedule day's label. Set dayOfWeek.

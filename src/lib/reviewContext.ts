@@ -1,5 +1,5 @@
-import { currentWeekIndex } from './dates';
-import { staleList } from './people';
+import { currentWeekIndex, iso } from './dates';
+import { buildLifeContext } from './lifeContext';
 import { weekScore, weekTotals } from './score';
 import { AppState, Plan } from './types';
 
@@ -10,7 +10,8 @@ export interface ReviewContext {
   weekIndex: number;
   weeksOfHistory: { weekIndex: number; totals: Record<string, number>; goals: Record<string, number>; score: number }[];
   skipReasons: { date: string; checkKey: string; reason: string; note?: string }[];
-  staleContacts: { name: string; where: string; daysSinceContact: number; stage: number }[];
+  /** Goals, health and family & friends, read-only. */
+  life: ReturnType<typeof buildLifeContext>;
   approachLessons: { date: string; outcome: string; lesson: string }[];
   /** All pending tasks (not just overdue), with ids — a diff naming an existingId must reference one of these. */
   pendingTasks: { id: string; title: string; detail: string; planId?: string; triggerWeek: number; weeksOverdue: number }[];
@@ -47,13 +48,6 @@ export function buildReviewContext(state: AppState, now: Date): ReviewContext {
     checkKey: s.checkKey,
     reason: s.reason,
     note: s.note,
-  }));
-
-  const staleContacts = staleList(state.people, now).map(({ person, days }) => ({
-    name: person.name,
-    where: person.where,
-    daysSinceContact: days,
-    stage: person.stage,
   }));
 
   const approachLessons = state.approaches
@@ -97,7 +91,7 @@ export function buildReviewContext(state: AppState, now: Date): ReviewContext {
     weekIndex: weekIdx,
     weeksOfHistory,
     skipReasons,
-    staleContacts,
+    life: buildLifeContext(state, now, iso(now)),
     approachLessons,
     pendingTasks,
     habits,

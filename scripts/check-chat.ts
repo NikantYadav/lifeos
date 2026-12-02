@@ -108,7 +108,8 @@ assert.equal(ctx.now.date, '2026-10-23');
 assert.equal(ctx.now.weekday, 'Friday');
 assert.equal(ctx.now.time, '01:30');
 assert.ok(ctx.schedule.find((d) => d.dayOfWeek === 3)!.rows.every((x, i) => x.index === i));
-assert.deepEqual(ctx.people, [{ id: 'p', name: 'Sam', where: 'gym', stage: 2, last: '2026-10-01' }]);
+assert.equal((ctx as Record<string, unknown>).people, undefined);
+assert.ok(Array.isArray(ctx.goals) && Array.isArray(ctx.familyAndFriends) && ctx.health.avg7Days !== undefined);
 const prompt = buildSystemPrompt(state, new Date());
 for (const p of state.plans) {
   if (p.bad) assert.ok(!prompt.includes(p.bad), 'bad leaked');
@@ -210,14 +211,8 @@ state.weights.push({ id: 'wx', date: '2026-10-21', kg: 81 });
 assert.equal(runN({ kind: 'log', target: 'weight', date: '2026-10-21', kg: 80.4, reason: '' })[0].before, 81);
 for (const kg of [29.9, 250.1, undefined, 'a']) assert.equal(runN({ kind: 'log', target: 'weight', date: '2026-10-22', kg, reason: '' }).length, 0, String(kg));
 assert.equal(runN({ kind: 'log', target: 'weight', date: '2026-10-22', kg: 30, reason: '' }).length, 1);
-// log: person
-r = runN({ kind: 'log', target: 'person', date: '2026-10-22', person: { name: ' Priya ', where: 'badminton', stage: 1 }, reason: '' });
-assert.deepEqual(r[0].person, { name: 'Priya', where: 'badminton', stage: 1 }); assert.equal(r[0].before, null);
-r = runN({ kind: 'log', target: 'person', date: '2026-10-22', person: { id: 'p', name: 'Sam', stage: 3, last: '2026-10-22' }, reason: '' });
-assert.deepEqual(r[0].before, state.people[0]); assert.deepEqual(r[0].after, { id: 'p', name: 'Sam', stage: 3, last: '2026-10-22' });
-assert.equal(runN({ kind: 'log', target: 'person', date: '2026-10-22', person: { id: 'p', name: '' , stage: 3 }, reason: '' })[0].person!.name, 'Sam');
-for (const person of [{ id: 'ghost', name: 'x' }, { name: '' }, { name: 'x', stage: 5 }, { name: 'x', stage: 0 }, { name: 'x', stage: 2.5 }, { name: 'x', last: 'yesterday' }, 'str', null, undefined])
-  assert.equal(runN({ kind: 'log', target: 'person', date: '2026-10-22', person, reason: '' }).length, 0, JSON.stringify(person));
+// log: person is retired; every person diff is dropped
+assert.equal(runN({ kind: 'log', target: 'person', date: '2026-10-22', person: { name: 'Priya' }, reason: '' }).length, 0);
 // log: approach
 r = runN({ kind: 'log', target: 'approach', date: '2026-10-22', approach: { where: 'Third Wave', opener: 'hey', out: 'ig', lesson: 'l' }, reason: '' });
 assert.equal(r[0].before, null); assert.deepEqual(r[0].after, { where: 'Third Wave', opener: 'hey', out: 'ig', lesson: 'l' });
@@ -248,7 +243,7 @@ assert.equal(ctx2.last14Days['2026-10-21'].checks[ck[0]], true);
 assert.deepEqual(ctx2.plans[0].milestones, [{ week: 3, description: 'Three things' }, { week: 6, description: 'Six things' }]);
 assert.equal(ctx2.milestoneCheckIns.length, 1);
 assert.ok(buildSystemPrompt(state, NOW).includes('current week index is ' + ctx2.now.weekIndex));
-for (const k of ['newPlan', 'check', 'log', 'milestoneCheck', 'milestones', 'person', 'approach']) assert.ok(JSON.stringify(CHAT_RESPONSE_SCHEMA).includes(k), k);
+for (const k of ['newPlan', 'check', 'log', 'milestoneCheck', 'milestones', 'approach']) assert.ok(JSON.stringify(CHAT_RESPONSE_SCHEMA).includes(k), k);
 assert.ok(!JSON.stringify(CHAT_RESPONSE_SCHEMA).includes('"bad"'));
 
 // trimming

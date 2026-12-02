@@ -89,3 +89,16 @@ assert.equal(pl.later[0].rows!.length, 1);
 assert.equal(pl.later[1].goal, 4);
 assert.deepEqual(parseState({}).later, []);
 console.log('later ok');
+
+// v14: the old People list is deleted; family & friends and approaches untouched.
+const v13: AppState = structuredClone({ ...EMPTY_STATE, seedVersion: 13, startDate: '2026-09-15' });
+v13.people = [{ id: 'p', name: 'Sam', where: 'gym', stage: 2, last: '2026-10-01' }];
+v13.familyMembers = [{ id: 'f', name: 'Mum', relation: 'mother', notes: '' }];
+v13.approaches = [{ id: 'a', date: '2026-10-01', where: 'x', opener: 'y', out: 'good', lesson: '' }];
+const m14 = migrateState(v13);
+assert.equal(m14.seedVersion, 14);
+assert.deepEqual(m14.people, []);
+assert.equal(m14.familyMembers.length, 1);
+assert.equal(m14.approaches.length, 1);
+assert.deepEqual(migrateState(m14), m14);
+console.log('v14 ok');

@@ -1,3 +1,4 @@
+import { buildLifeContext } from './lifeContext';
 import { currentWeekIndex, weekLetter } from './dates';
 import { SCHEDULE_TZ } from './schedulePush';
 import { AppState, Plan } from './types';
@@ -123,10 +124,10 @@ export function buildChatContext(state: AppState, now: Date) {
       .filter((t) => t.status === 'pending' && !t.parked)
       .map((t) => ({ id: t.id, title: t.title, detail: t.detail, planId: t.planId, triggerWeek: t.triggerWeek })),
     habits: state.habits.map((h) => ({ id: h.id, title: h.title, planId: h.planId, cadence: h.cadence, lastDone: h.lastDone })),
-    people: state.people.map((p) => ({ id: p.id, name: p.name, where: p.where, stage: p.stage, last: p.last })),
     approachesLast14DaysByOutcome: approachOutcomes,
     recentWeights: state.weights.slice(-5).map((w) => ({ date: w.date, kg: w.kg })),
     last14Days: recent,
+    ...buildLifeContext(state, z.localDate, z.date),
     recentSkipReasons: state.skips.slice(-15).map((s) => ({ date: s.date, checkKey: s.checkKey, reason: s.reason, note: s.note })),
   };
 }
@@ -138,7 +139,9 @@ function weekIndexNow(state: AppState, now: Date): number {
 export function buildSystemPrompt(state: AppState, now: Date): string {
   return `You are the assistant inside LifeOS, one person's private life-planning app. Be concise and direct, like a sharp friend who knows the plan. No motivational coaching, no praise filler, no long preambles.
 
-Answer questions about the plan, schedule, goals, habits and tracking from the DATA below. If the data doesn't say, say so.
+Answer questions about the plan, schedule, goals, habits, health, family and friends, and tracking from the DATA below. If the data doesn't say, say so.
+
+The goals, health, familyAndFriends and familyAndFriendsToDos parts of DATA are read-only for you: there are no diff kinds for them. Use them to answer and advise (e.g. "who should I call", "how has my sleep been", "what's my next step on X"). If the user asks to change them, say they can do that on the Goals, Health or Family & friends page.
 
 You may attach proposed changes ("proposedDiffs"). They are only proposals: the user accepts or rejects each one on their phone, and nothing is written until they accept. Propose diffs only when the user asks for a change or one is clearly implied; otherwise return an empty proposedDiffs array. Explain proposed changes briefly in "reply".
 
@@ -153,7 +156,6 @@ Diff kinds (each needs a short "reason"; fill "before"/"after" as short text for
 8. "check" — the daily checklist. op "add" (key = new lowercase slug a-z 0-9 "-" 2-32 chars not already a check key, label, optional sub, optional days = weekdays 0=Sunday..6 the check is due; omit for every day), "update" (existing key; give only the fields that change; days null = make it daily), "remove" (existing key).
 9. "log" — log something on the user's behalf. ONLY when the user says they did something (or asks you to log it), never from a plan or an assumption. Still a proposal the user accepts. Set "target" and "date" (YYYY-MM-DD, today or up to 14 days back; resolve "yesterday"/"on Tuesday" from now.date):
    - target "check": key (an existing check key, or a key in scheduleKeyBlockKeys) and done true/false.
-   - target "person": person {name, optional where, stage 1-4, last (date)}. To update someone already in people, include their id. Without an id it creates a new person.
    - target "weight": kg (30-250).
    - target "approach": approach {where, opener, out one of bailed|short|good|ig|closed, lesson}.
 10. "milestoneCheck" — record how a plan milestone went: planId, week (must be an existing milestone week of that plan), status "hit"|"partial"|"missed", optional note. Only when the user tells you the result.
@@ -252,22 +254,11 @@ export const CHAT_RESPONSE_SCHEMA = {
           sub: { type: 'string' },
           days: { type: 'array', items: { type: 'integer' }, nullable: true },
           // log
-          target: { type: 'string', enum: ['check', 'person', 'weight', 'approach'] },
+          target: { type: 'string', enum: ['check', 'weight', 'approach'] },
           date: { type: 'string' },
           done: { type: 'boolean' },
           value: { type: 'number' },
           kg: { type: 'number' },
-          person: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              name: { type: 'string' },
-              where: { type: 'string' },
-              stage: { type: 'integer' },
-              last: { type: 'string' },
-            },
-            required: ['name'],
-          },
           approach: {
             type: 'object',
             properties: {

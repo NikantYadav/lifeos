@@ -160,7 +160,7 @@ export default function FamilyPanel({ state, update, todayKey, today }: { state:
     <section className="panel">
       <div className="section-head"><h2>People</h2></div>
       {members.length === 0 ? (
-        <div className="empty-state"><b>No family added yet</b><span>Add the people you want to stay close to. Birthdays and gentle contact nudges show on Today.</span></div>
+        <div className="empty-state"><b>Nobody added yet</b><span>Add the family and friends you want to stay close to. Birthdays and gentle contact nudges show on Today.</span></div>
       ) : (
         <div className="card list">
           {members.map((m) => <MemberRow key={m.id} m={m} update={update} today={today} todayKey={todayKey} />)}
@@ -168,11 +168,11 @@ export default function FamilyPanel({ state, update, todayKey, today }: { state:
       )}
       <div className="inline-add spaced">
         <input value={name} placeholder="Name" aria-label="Name" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addMember()} />
-        <input value={relation} placeholder="Relation (mother, brother…)" aria-label="Relation" onChange={(e) => setRelation(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addMember()} />
+        <input value={relation} placeholder="Relation (mother, friend…)" aria-label="Relation" onChange={(e) => setRelation(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addMember()} />
         <button className="btn" onClick={addMember}>Add</button>
       </div>
 
-      <h2>To do for family</h2>
+      <h2>To do</h2>
       <div className="card list">
         {open.length === 0 && <div className="empty">Nothing pending.</div>}
         {open.map((i) => {
@@ -196,7 +196,7 @@ export default function FamilyPanel({ state, update, todayKey, today }: { state:
         })}
       </div>
       <div className="inline-add spaced">
-        <input value={item} placeholder="Something to do or remember" aria-label="Family to-do" onChange={(e) => setItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addItem()} />
+        <input value={item} placeholder="Something to do or remember" aria-label="To-do" onChange={(e) => setItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addItem()} />
         <select value={itemWho} onChange={(e) => setItemWho(e.target.value)} aria-label="For whom">
           <option value="">Anyone</option>
           {state.familyMembers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}

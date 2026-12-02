@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { currentSchedIndex, rowsForWeek, weekLetter } from '@/lib/dates';
 import { AppState, DayEntry, Plan, SchedRow } from '@/lib/types';
+import Glance from '../Glance';
 import HabitList from '../HabitList';
-import MilestonePrompt from '../MilestonePrompt';
+import type { Tab } from '../Nav';
+import MilestonePrompt, { dueMilestones } from '../MilestonePrompt';
 import SchedList from '../SchedList';
 import SkipReasonPrompt from '../SkipReasonPrompt';
-import StalePeoplePrompt from '../StalePeoplePrompt';
 import SundayReview from '../SundayReview';
 import TaskList from '../TaskList';
+import { dueHabits } from '@/lib/habits';
+import { visibleTasks } from '@/lib/tasks';
 
 function getDay(state: AppState, key: string): DayEntry {
   return state.days[key] ?? { c: {}, n: {} };
@@ -114,6 +117,38 @@ function buildActivities(rows: SchedRow[], checks: AppState['checks'], plans: Pl
   return [...fromSchedule, ...fromChecks];
 }
 
+function mins(t: string): number {
+  const [h, m] = t.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+/** One board panel: a fixed header with a count, and a body that scrolls on its own. */
+function Card({
+  id,
+  title,
+  badge,
+  alert,
+  children,
+  bodyRef,
+}: {
+  id: string;
+  title: string;
+  badge?: string;
+  alert?: boolean;
+  children: ReactNode;
+  bodyRef?: React.Ref<HTMLDivElement>;
+}) {
+  return (
+    <div className="bcard" id={id}>
+      <div className="bcard-head">
+        <h2>{title}</h2>
+        {badge && <span className={'bcard-badge' + (alert ? ' alert' : '')}>{badge}</span>}
+      </div>
+      <div className="bcard-body" ref={bodyRef}>{children}</div>
+    </div>
+  );
+}
+
 export default function TodayPanel({
   state,
   update,
@@ -122,6 +157,7 @@ export default function TodayPanel({
   now,
   curWeek,
   onOpenPlan,
+  onNavigate,
 }: {
   state: AppState;
   update: (fn: (draft: AppState) => void) => void;
@@ -130,7 +166,9 @@ export default function TodayPanel({
   now: Date | null;
   curWeek: number;
   onOpenPlan?: (planId: string) => void;
+  onNavigate: (t: Tab) => void;
 }) {
+  const today = now ?? new Date(0);
   const day = getDay(state, todayKey);
   const entry = state.schedule[dayOfWeek];
   const week = weekLetter(curWeek);
@@ -148,49 +186,119 @@ export default function TodayPanel({
 
   const activities = buildActivities(rows, state.checks, state.plans);
   const doneCount = activities.filter((a) => day.c[a.key]).length;
-  // Not-done first, done sunk to the bottom — stable within each group so
-  // the list doesn't reshuffle beyond moving a just-ticked item down.
-  const ordered = [...activities].sort(
-    (a, b) => Number(!!day.c[a.key]) - Number(!!day.c[b.key])
-  );
+  const left = activities.length - doneCount;
+  // Not-done first, done sunk to the bottom.
+  const ordered = [...activities].sort((a, b) => Number(!!day.c[a.key]) - Number(!!day.c[b.key]));
+
+  // Everything that wants an answer today, counted so nothing hides in a scroll.
+  const nTasks = visibleTasks(state.tasks, curWeek).length;
+  const nHabits = dueHabits(state.habits, today).length;
+  const nMilestones = dueMilestones(state, today).length;
+  const isSunday = dayOfWeek === 0;
+  const needs = nTasks + nHabits + nMilestones;
+
+  // Now / next block.
+  const nowMin = today.getHours() * 60 + today.getMinutes();
+  const cur = nowIndex !== undefined && nowIndex >= 0 ? rows[nowIndex] : undefined;
+  const nextIdx = nowIndex !== undefined && nowIndex >= 0
+    ? (nowIndex + 1 < rows.length ? nowIndex + 1 : -1)
+    : rows.findIndex((r) => mins(r[0]) > nowMin);
+  const next = nextIdx >= 0 ? rows[nextIdx] : undefined;
+  const minsToNext = next ? (mins(next[0]) - nowMin + 1440) % 1440 : null;
+
+  // Keep the current block in view inside the schedule panel.
+  const schedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = schedRef.current;
+    const li = box?.querySelector<HTMLElement>('li.now');
+    if (box && li) box.scrollTop = Math.max(0, li.offsetTop - box.clientHeight / 3);
+  }, [nowIndex, todayKey]);
+
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const chips: { id: string; text: string; alert?: boolean }[] = [
+    ...(isSunday ? [{ id: 'n-review', text: 'Sunday review', alert: true }] : []),
+    { id: 'b-acts', text: activities.length === 0 ? 'No activities today' : left === 0 ? 'All activities done' : `${left} activit${left === 1 ? 'y' : 'ies'} left`, alert: left > 0 },
+    ...(nHabits ? [{ id: 'n-habits', text: `${nHabits} habit${nHabits === 1 ? '' : 's'} due`, alert: true }] : []),
+    ...(nTasks ? [{ id: 'n-tasks', text: `${nTasks} task${nTasks === 1 ? '' : 's'}`, alert: true }] : []),
+    ...(nMilestones ? [{ id: 'n-miles', text: `${nMilestones} milestone check-in${nMilestones === 1 ? '' : 's'}`, alert: true }] : []),
+  ];
 
   return (
-    <section className="panel">
-      <div className="today-head">
-        <h2 style={{ margin: 0 }}>Today&apos;s activities</h2>
-        <span className="today-count">{doneCount} / {activities.length}</span>
-      </div>
-      <div className="chk-compact-list">
-        {ordered.map(({ key, label: lbl, planId }) => (
-          <ActivityRow
-            key={key}
-            checkKey={key}
-            label={lbl}
-            done={!!day.c[key]}
-            onToggle={() => toggleCheck(key)}
-            state={state}
-            update={update}
-            todayKey={todayKey}
-            planId={planId}
-            onOpenPlan={onOpenPlan}
-          />
+    <section className="board">
+      <p className="now-line">
+        {cur ? <><b>Now</b> {cur[1]}</> : <b>Free now</b>}
+        {next && <> · next {next[1]} at {next[0]}</>}
+      </p>
+      <nav className="att-strip" aria-label="What's on today">
+        {chips.map((c, i) => (
+          <button key={i} className={'att-chip' + (c.alert ? ' alert' : ' ok')} onClick={() => jump(c.id)}>{c.text}</button>
         ))}
-      </div>
+      </nav>
 
-      {dayOfWeek === 0 && <SundayReview state={state} update={update} curWeek={curWeek} />}
-
-      <StalePeoplePrompt state={state} update={update} todayKey={todayKey} today={now ?? new Date(0)} />
-      <TaskList state={state} update={update} todayKey={todayKey} curWeek={curWeek} />
-      <HabitList state={state} update={update} todayKey={todayKey} today={now ?? new Date(0)} />
-      <MilestonePrompt state={state} update={update} todayKey={todayKey} today={now ?? new Date(0)} />
-
-      <details className="day-details">
-        <summary>Show full day — {label} (week {week})</summary>
-
-        <div className="box" style={{ marginTop: 8 }}>
+      <div className="board-grid">
+        <Card id="b-now" title={label ? label.split('.')[0] : 'Schedule'} badge={`Week ${week}`} bodyRef={schedRef}>
+          <div className="nowbox">
+            {cur ? (
+              <>
+                <span className="nowbox-k">Now · {cur[0]}</span>
+                <span className="nowbox-v">{cur[1]}</span>
+                {cur[2] && <span className="nowbox-s">{cur[2]}</span>}
+              </>
+            ) : (
+              <span className="nowbox-v quiet">Nothing scheduled right now</span>
+            )}
+            {next && (
+              <span className="nowbox-next">
+                Next: <b>{next[1]}</b> at {next[0]}
+                {minsToNext !== null && minsToNext < 180 ? ` · in ${minsToNext} min` : ''}
+              </span>
+            )}
+          </div>
           <SchedList rows={rows} nowIndex={nowIndex} />
-        </div>
-      </details>
+        </Card>
+
+        <Card
+          id="b-acts"
+          title="Activities"
+          badge={`${doneCount} / ${activities.length}`}
+          alert={left > 0}
+        >
+          <div className="chk-compact-list">
+            {ordered.map(({ key, label: lbl, planId }) => (
+              <ActivityRow
+                key={key}
+                checkKey={key}
+                label={lbl}
+                done={!!day.c[key]}
+                onToggle={() => toggleCheck(key)}
+                state={state}
+                update={update}
+                todayKey={todayKey}
+                planId={planId}
+                onOpenPlan={onOpenPlan}
+              />
+            ))}
+          </div>
+        </Card>
+
+        <Card
+          id="b-needs"
+          title="Needs you"
+          badge={needs + (isSunday ? 1 : 0) === 0 ? 'Clear' : String(needs + (isSunday ? 1 : 0))}
+          alert={needs + (isSunday ? 1 : 0) > 0}
+        >
+          {needs === 0 && !isSunday && <p className="board-empty">Nothing waiting on you.</p>}
+          {isSunday && <div id="n-review"><SundayReview state={state} update={update} curWeek={curWeek} /></div>}
+          <div id="n-habits"><HabitList state={state} update={update} todayKey={todayKey} today={today} /></div>
+          <div id="n-tasks"><TaskList state={state} update={update} todayKey={todayKey} curWeek={curWeek} /></div>
+          <div id="n-miles"><MilestonePrompt state={state} update={update} todayKey={todayKey} today={today} /></div>
+        </Card>
+
+        <Card id="b-life" title="Life">
+          <Glance state={state} today={today} onNavigate={onNavigate} />
+        </Card>
+      </div>
     </section>
   );
 }

@@ -9,7 +9,7 @@ interface DueMilestone {
   description: string;
 }
 
-function dueMilestones(state: AppState, today: Date): DueMilestone[] {
+export function dueMilestones(state: AppState, today: Date): DueMilestone[] {
   const curWeek = currentWeekIndex(today, state.startDate);
   const out: DueMilestone[] = [];
   for (const plan of state.plans) {

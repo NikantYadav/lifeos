@@ -18,7 +18,7 @@ import { AppState, newId } from './types';
 import { iso } from './dates';
 
 /** Bump when the seed shape in data.ts changes, to re-run migration once more. */
-export const CURRENT_SEED_VERSION = 13;
+export const CURRENT_SEED_VERSION = 14;
 
 /**
  * Titles removed from SEED_TASKS/SEED_HABITS after some deployments had
@@ -189,6 +189,12 @@ export function migrateState(state: AppState): AppState {
    * tasks only if no task shares the title, checks' `days` only where unset,
    * and schedule notes only where the stored text still equals the old seed.
    */
+  if (state.seedVersion < 14) {
+    // The old People list was retired (2026-12-02, user's request): delete its entries for good.
+    // Family & friends (familyMembers) is the place for people now.
+    seeded.people = [];
+  }
+
   if (state.seedVersion < 13) {
     // Counters were removed: drop their logged numbers from every day. Only habit completion
     // counts ("habit:<id>") live in days[].n now.

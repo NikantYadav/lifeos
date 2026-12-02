@@ -1,5 +1,5 @@
 import { zonedNow } from './chat';
-import { AppState, ApproachOutcome, HabitCadence, LogPerson, MilestoneStatus, NewPlanFields, Plan, ProposedDiff } from './types';
+import { AppState, ApproachOutcome, HabitCadence, MilestoneStatus, NewPlanFields, Plan, ProposedDiff } from './types';
 
 const REVIEW_KINDS = new Set(['plan', 'schedule', 'weekGoals', 'task', 'habit']);
 const DIFF_FIELDS = new Set(['aim', 'when', 'where', 'how', 'quota', 'warn', 'milestones']);
@@ -24,7 +24,7 @@ const SLUG_RE = /^[a-z0-9-]{2,32}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const OUTCOMES = new Set(['bailed', 'short', 'good', 'ig', 'closed']);
 const STATUSES = new Set(['hit', 'partial', 'missed']);
-const LOG_TARGETS = new Set(['check', 'person', 'weight', 'approach']);
+const LOG_TARGETS = new Set(['check', 'weight', 'approach']);
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -288,31 +288,7 @@ function sanitizeLog(obj: Record<string, unknown>, state: AppState, now: Date): 
     };
     return { ...base, approach, before: null, after: approach };
   }
-  // person
-  const p = obj.person;
-  if (typeof p !== 'object' || p === null) return null;
-  const o = p as Record<string, unknown>;
-  const existing = typeof o.id === 'string' && o.id ? state.people.find((x) => x.id === o.id) : undefined;
-  if (typeof o.id === 'string' && o.id && !existing) return null;
-  if (o.id !== undefined && o.id !== null && typeof o.id !== 'string') return null;
-  let name = clean(o.name, 100);
-  if (!name && existing && (o.name === undefined || o.name === null || o.name === '')) name = existing.name;
-  if (!name) return null;
-  const person: LogPerson = { name };
-  if (existing) person.id = existing.id;
-  if (o.where !== undefined && o.where !== null) {
-    if (typeof o.where !== 'string') return null;
-    person.where = o.where.trim().slice(0, 100);
-  }
-  if (o.stage !== undefined && o.stage !== null) {
-    if (!isInt(o.stage) || o.stage < 1 || o.stage > 4) return null;
-    person.stage = o.stage as LogPerson['stage'];
-  }
-  if (o.last !== undefined && o.last !== null && o.last !== '') {
-    if (typeof o.last !== 'string' || dayNumber(o.last) === null) return null;
-    person.last = o.last;
-  }
-  return { ...base, person, before: existing ? { ...existing } : null, after: person };
+  return null;
 }
 
 function sanitizeMilestoneCheck(obj: Record<string, unknown>, state: AppState): ProposedDiff | null {
