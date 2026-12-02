@@ -79,10 +79,11 @@ export default function Hero({
       {confirming && (
         <div className="hero-restart-confirm" role="alertdialog" aria-label="Confirm restart">
           <p>
-            Restart the plan from today? This week&apos;s logged numbers (workouts, evenings out,
-            protein days, everything else logged this week) will be <b>deleted</b>, not just
-            excluded &mdash; today becomes the first day of week 1 again, with fresh goals.
+            Restart the plan from today? This week&apos;s timetable check-ins, weigh-ins, approach
+            log entries, skip reasons, milestone check-ins and Sunday review will be{' '}
+            <b>deleted</b>, not just excluded &mdash; today becomes the first day of week 1 again.
           </p>
+          <p>Your goals, money, health log, family and people entries are not touched.</p>
           <p className="hero-restart-note">This can&apos;t be undone.</p>
           <div className="hero-restart-actions">
             <button type="button" onClick={() => setConfirming(false)}>

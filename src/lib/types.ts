@@ -79,6 +79,27 @@ export interface Task {
   doneAt?: string;
   droppedAt?: string;
   droppedReason?: string;
+  /** Set aside on purpose: kept in the list but not due, shown only under "Later" until the user starts it. */
+  parked?: boolean;
+}
+
+/**
+ * Something the user took out of their week to keep it simple, held until they are ready to bring
+ * it back. `rows` are timetable rows for one weekday; `check` is a daily check (with its weekly goal).
+ */
+export interface LaterItem {
+  id: string;
+  kind: 'rows' | 'check';
+  title: string;
+  detail?: string;
+  /** rows only: JS getDay(), 0 = Sunday. */
+  dow?: number;
+  rows?: SchedRow[];
+  check?: Check;
+  /** check only: its weekly goal, if it had one. */
+  goal?: number;
+  /** ms epoch */
+  parkedAt: number;
 }
 
 export type HabitCadence =
@@ -224,6 +245,89 @@ export interface SundayReview {
   editedValues?: Record<string, unknown>;
 }
 
+export type GoalArea = 'health' | 'family' | 'money' | 'work' | 'personal';
+export type GoalStatus = 'active' | 'paused' | 'done';
+
+export interface GoalStep {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+/** A goal or project: an outcome, optionally with a target date and a short list of next steps. */
+export interface Goal {
+  id: string;
+  title: string;
+  area: GoalArea;
+  /** Why it matters, in the user's words. */
+  why?: string;
+  /** YYYY-MM-DD */
+  targetDate?: string;
+  status: GoalStatus;
+  steps: GoalStep[];
+  createdAt: number;
+}
+
+export type TransactionKind = 'expense' | 'income';
+
+export interface Transaction {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** Always positive; `kind` says which way it goes. Rupees. */
+  amount: number;
+  kind: TransactionKind;
+  category: string;
+  note: string;
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  relation: string;
+  /** MM-DD, year not needed. */
+  birthday?: string;
+  notes: string;
+  /** YYYY-MM-DD of the last time you spoke or met. */
+  lastContact?: string;
+  /** Nudge when this many days pass without contact. */
+  contactEveryDays?: number;
+}
+
+/** Something to do for or with family. */
+export interface FamilyItem {
+  id: string;
+  title: string;
+  memberId?: string;
+  /** YYYY-MM-DD */
+  due?: string;
+  done: boolean;
+  createdAt: number;
+}
+
+/** One entry per day (the UI upserts by date). Every measure is optional. */
+export interface HealthLog {
+  id: string;
+  date: string;
+  /** hours */
+  sleep?: number;
+  /** 1 (drained) to 5 (great) */
+  energy?: number;
+  /** minutes of deliberate exercise */
+  workout?: number;
+  note: string;
+}
+
+export interface Appointment {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD */
+  date?: string;
+  note: string;
+  done: boolean;
+  createdAt: number;
+}
+
 export interface AppState {
   days: Record<string, DayEntry>;
   people: Person[];
@@ -250,6 +354,17 @@ export interface AppState {
 
   tasks: Task[];
   habits: Habit[];
+  /** Parked timetable rows and checks, restored from the Later list. */
+  later: LaterItem[];
+
+  goals: Goal[];
+  transactions: Transaction[];
+  /** Monthly budget per expense category, in rupees. */
+  budgets: Record<string, number>;
+  familyMembers: FamilyMember[];
+  familyItems: FamilyItem[];
+  healthLogs: HealthLog[];
+  appointments: Appointment[];
   skips: SkipRecord[];
   milestoneChecks: MilestoneCheckIn[];
   /** Capped at the most recent 12 (rotate-on-write, like BACKUP_DEPTH). */
@@ -274,6 +389,14 @@ export const EMPTY_STATE: AppState = {
   seedVersion: 0,
   tasks: [],
   habits: [],
+  later: [],
+  goals: [],
+  transactions: [],
+  budgets: {},
+  familyMembers: [],
+  familyItems: [],
+  healthLogs: [],
+  appointments: [],
   skips: [],
   milestoneChecks: [],
   reviews: [],

@@ -28,6 +28,14 @@ function draftOf(prev: AppState): AppState {
 
     tasks: prev.tasks.map((t) => ({ ...t })),
     habits: prev.habits.map((h) => ({ ...h, cadence: { ...h.cadence } })),
+    later: prev.later.map((l) => ({ ...l })),
+    goals: prev.goals.map((g) => ({ ...g, steps: g.steps.map((st) => ({ ...st })) })),
+    transactions: prev.transactions.map((t) => ({ ...t })),
+    budgets: { ...prev.budgets },
+    familyMembers: prev.familyMembers.map((m) => ({ ...m })),
+    familyItems: prev.familyItems.map((i) => ({ ...i })),
+    healthLogs: prev.healthLogs.map((h) => ({ ...h })),
+    appointments: prev.appointments.map((a) => ({ ...a })),
     skips: prev.skips.map((s) => ({ ...s })),
     milestoneChecks: prev.milestoneChecks.map((m) => ({ ...m })),
     reviews: prev.reviews.map((r) => ({

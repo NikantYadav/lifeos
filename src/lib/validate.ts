@@ -1,6 +1,16 @@
 import {
   AppState,
+  Appointment,
   Approach,
+  FamilyItem,
+  FamilyMember,
+  Goal,
+  GoalArea,
+  GoalStatus,
+  GoalStep,
+  HealthLog,
+  Transaction,
+  TransactionKind,
   Check,
   ApproachOutcome,
   DayEntry,
@@ -16,6 +26,7 @@ import {
   SkipRecord,
   SkipReason,
   SundayReview,
+  LaterItem,
   Task,
   TaskStatus,
   WeekSchedule,
@@ -230,6 +241,152 @@ function task(v: unknown): Task | null {
     doneAt: dateKey(v.doneAt) ?? undefined,
     droppedAt: dateKey(v.droppedAt) ?? undefined,
     droppedReason: typeof v.droppedReason === 'string' ? v.droppedReason : undefined,
+    ...(v.parked === true ? { parked: true } : {}),
+  };
+}
+
+function laterItem(v: unknown): LaterItem | null {
+  if (!isObj(v)) return null;
+  const title = str(v.title).trim();
+  if (!title) return null;
+  const parkedAt = finite(v.parkedAt) ?? Date.now();
+  if (v.kind === 'rows') {
+    const dow = finite(v.dow);
+    if (dow === null || dow < 0 || dow > 6 || !Array.isArray(v.rows)) return null;
+    const rows = v.rows.map(schedRow).filter((r): r is SchedRow => r !== null);
+    if (!rows.length) return null;
+    return { id: id(v.id), kind: 'rows', title, detail: str(v.detail) || undefined, dow: Math.round(dow), rows, parkedAt };
+  }
+  if (v.kind === 'check') {
+    const c = check(v.check);
+    if (!c) return null;
+    const goal = finite(v.goal);
+    return {
+      id: id(v.id),
+      kind: 'check',
+      title,
+      detail: str(v.detail) || undefined,
+      check: c,
+      ...(goal !== null && goal > 0 ? { goal } : {}),
+      parkedAt,
+    };
+  }
+  return null;
+}
+
+
+const GOAL_AREAS: GoalArea[] = ['health', 'family', 'money', 'work', 'personal'];
+const GOAL_STATUSES: GoalStatus[] = ['active', 'paused', 'done'];
+const MONTH_DAY = /^\d{2}-\d{2}$/;
+
+function goalStep(v: unknown): GoalStep | null {
+  if (!isObj(v)) return null;
+  const title = str(v.title).trim();
+  if (!title) return null;
+  return { id: id(v.id), title, done: v.done === true };
+}
+
+function goal(v: unknown): Goal | null {
+  if (!isObj(v)) return null;
+  const title = str(v.title).trim();
+  if (!title) return null;
+  const why = str(v.why).trim();
+  return {
+    id: id(v.id),
+    title,
+    area: oneOf<GoalArea>(v.area, GOAL_AREAS, 'personal'),
+    ...(why ? { why } : {}),
+    ...(dateKey(v.targetDate) ? { targetDate: dateKey(v.targetDate)! } : {}),
+    status: oneOf<GoalStatus>(v.status, GOAL_STATUSES, 'active'),
+    steps: collect(v.steps, goalStep),
+    createdAt: finite(v.createdAt) ?? Date.now(),
+  };
+}
+
+function transaction(v: unknown): Transaction | null {
+  if (!isObj(v)) return null;
+  const date = dateKey(v.date);
+  const amount = finite(v.amount);
+  if (!date || amount === null || amount <= 0 || amount > 1e9) return null;
+  return {
+    id: id(v.id),
+    date,
+    amount,
+    kind: oneOf<TransactionKind>(v.kind, ['expense', 'income'], 'expense'),
+    category: str(v.category).trim() || 'Other',
+    note: str(v.note),
+  };
+}
+
+function budgets(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObj(v)) return out;
+  for (const [k, val] of Object.entries(v)) {
+    const n = finite(val);
+    if (k.trim() && n !== null && n > 0 && n <= 1e9) out[k] = n;
+  }
+  return out;
+}
+
+function familyMember(v: unknown): FamilyMember | null {
+  if (!isObj(v)) return null;
+  const name = str(v.name).trim();
+  if (!name) return null;
+  const every = finite(v.contactEveryDays);
+  const birthday = str(v.birthday);
+  return {
+    id: id(v.id),
+    name,
+    relation: str(v.relation),
+    ...(MONTH_DAY.test(birthday) ? { birthday } : {}),
+    notes: str(v.notes),
+    ...(dateKey(v.lastContact) ? { lastContact: dateKey(v.lastContact)! } : {}),
+    ...(every !== null && every > 0 && every <= 3650 ? { contactEveryDays: Math.round(every) } : {}),
+  };
+}
+
+function familyItem(v: unknown): FamilyItem | null {
+  if (!isObj(v)) return null;
+  const title = str(v.title).trim();
+  if (!title) return null;
+  return {
+    id: id(v.id),
+    title,
+    ...(typeof v.memberId === 'string' && v.memberId ? { memberId: v.memberId } : {}),
+    ...(dateKey(v.due) ? { due: dateKey(v.due)! } : {}),
+    done: v.done === true,
+    createdAt: finite(v.createdAt) ?? Date.now(),
+  };
+}
+
+function healthLog(v: unknown): HealthLog | null {
+  if (!isObj(v)) return null;
+  const date = dateKey(v.date);
+  if (!date) return null;
+  const sleep = finite(v.sleep);
+  const energy = finite(v.energy);
+  const workout = finite(v.workout);
+  return {
+    id: id(v.id),
+    date,
+    ...(sleep !== null && sleep >= 0 && sleep <= 24 ? { sleep } : {}),
+    ...(energy !== null && energy >= 1 && energy <= 5 ? { energy: Math.round(energy) } : {}),
+    ...(workout !== null && workout >= 0 && workout <= 1440 ? { workout: Math.round(workout) } : {}),
+    note: str(v.note),
+  };
+}
+
+function appointment(v: unknown): Appointment | null {
+  if (!isObj(v)) return null;
+  const title = str(v.title).trim();
+  if (!title) return null;
+  return {
+    id: id(v.id),
+    title,
+    ...(dateKey(v.date) ? { date: dateKey(v.date)! } : {}),
+    note: str(v.note),
+    done: v.done === true,
+    createdAt: finite(v.createdAt) ?? Date.now(),
   };
 }
 
@@ -421,6 +578,14 @@ export function parseState(input: unknown): AppState {
 
     tasks: collect(input.tasks, task),
     habits: collect(input.habits, habit),
+    later: collect(input.later, laterItem),
+    goals: collect(input.goals, goal),
+    transactions: collect(input.transactions, transaction),
+    budgets: budgets(input.budgets),
+    familyMembers: collect(input.familyMembers, familyMember),
+    familyItems: collect(input.familyItems, familyItem),
+    healthLogs: collect(input.healthLogs, healthLog),
+    appointments: collect(input.appointments, appointment),
     skips: collect(input.skips, skipRecord),
     milestoneChecks: collect(input.milestoneChecks, milestoneCheckIn),
     reviews,

@@ -1,16 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+const inter = Inter({ variable: "--font-sans", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-serif", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Life OS",
-  description: "A six-month personal operating plan.",
+  description: "Your personal operating system: goals, health, money, family and the daily plan.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Life OS", statusBarStyle: "default" },
   // Root-level favicon.ico and apple-icon.png (both real Life OS art) are
@@ -23,14 +20,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#E7ECEF" },
-    { media: "(prefers-color-scheme: dark)", color: "#131A20" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F3EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#171614" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
       <body>{children}</body>
     </html>
   );

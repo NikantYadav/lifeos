@@ -1,9 +1,24 @@
 import { PHASES } from '@/lib/data';
+import { AppState } from '@/lib/types';
+import Hero from '../Hero';
 
-export default function PhasesPanel({ curWeek }: { curWeek: number }) {
+export default function PhasesPanel({
+  state,
+  update,
+  today,
+  curWeek,
+  ready,
+}: {
+  state: AppState;
+  update: (fn: (draft: AppState) => void) => void;
+  today: Date;
+  curWeek: number;
+  ready: boolean;
+}) {
   return (
     <section className="panel">
-      <div>
+      <Hero state={state} update={update} today={today} curWeek={curWeek} ready={ready} />
+      <div style={{ marginTop: 24 }}>
         {PHASES.map(([a, b, title, items], i) => {
           const live = curWeek >= a && curWeek <= b;
           const parts = title.split('· ');
