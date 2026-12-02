@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAppState } from '@/lib/useAppState';
 import { useNow } from '@/lib/useNow';
 import { currentWeekIndex, iso } from '@/lib/dates';
+import TruncationTitles from '@/components/TruncationTitles';
 import Nav, { Tab, TAB_TITLES } from '@/components/Nav';
 import SaveIndicator from '@/components/SaveIndicator';
 import TodayHeader from '@/components/TodayHeader';
@@ -43,6 +44,7 @@ export default function Home() {
 
   return (
     <div className="app">
+      <TruncationTitles />
       <Nav active={tab} onChange={setTab} badges={ready ? { needs: needsSummary(state, today, curWeek).total } : {}} />
 
       <main className="main" id={'panel-' + tab}>
