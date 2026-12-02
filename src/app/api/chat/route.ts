@@ -8,6 +8,7 @@ import { parseState } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
 
+const CLAIM_RE = /\b(logg?ed|logging|added|adding|moved|moving|changed|changing|updated|marked|removed|dropped|scheduled|recorded)\b/i;
 const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 
 /** Proposal-only: no state writes. Accepted diffs are applied by the client via PUT /api/state. */
@@ -53,10 +54,17 @@ export async function POST(req: Request) {
       habitIds: new Set(state.habits.map((h) => h.id)),
       state,
     });
-    const reply = typeof result.reply === 'string' ? result.reply : '';
+    let reply = typeof result.reply === 'string' ? result.reply : '';
+    const proposedCount = Array.isArray(result.proposedDiffs) ? result.proposedDiffs.length : 0;
+    const droppedDiffs = Math.max(0, proposedCount - proposedDiffs.length);
+    if (droppedDiffs > 0) {
+      reply = `${reply.trim()}\n\nNote: ${droppedDiffs} proposed change${droppedDiffs === 1 ? ' was' : 's were'} invalid and dropped, so nothing was proposed for ${droppedDiffs === 1 ? 'it' : 'them'}. Nothing has been logged or changed. Tell me more specifically what to change.`;
+    } else if (proposedDiffs.length === 0 && CLAIM_RE.test(reply)) {
+      reply = `${reply.trim()}\n\nNote: no change was actually proposed, so nothing has been logged or changed.`;
+    }
     if (!reply.trim() && proposedDiffs.length === 0) throw new Error('empty reply');
 
-    return NextResponse.json({ reply, proposedDiffs });
+    return NextResponse.json({ reply, proposedDiffs, ...(droppedDiffs > 0 ? { droppedDiffs } : {}) });
   } catch {
     return NextResponse.json({ error: 'Could not generate a reply.' }, { status: 502 });
   }

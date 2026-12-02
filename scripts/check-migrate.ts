@@ -10,10 +10,11 @@ v10.plans = structuredClone(SEED_PLANS).filter((p) => p.id !== 'presence');
 for (const p of v10.plans) if (p.how) p.how = p.how.filter((h) => !/Voice, pace, fillers|One standout item|Rare, specific compliments/.test(h));
 v10.schedule = structuredClone(SEED_SCHEDULE);
 for (const d of [1, 2, 3, 4, 5]) for (const r of v10.schedule[d][1]) if (r[0] === '08:35') r[2] = OLD_MORNING_NOTE;
-v10.checks = SEED_CHECKS.filter((c) => c[0] !== 'preout').map((c) => [c[0], c[1], c[2]]);
-v10.weekGoals = { ...SEED_WEEK_GOALS, convos: 5, approaches: 3, pages: 200 };
+// v10 states still carry the 'out' check the seed no longer has.
+v10.checks = [...SEED_CHECKS.map((c): [string, string, string] => [c[0], c[1], c[2]]), ['out', 'Got out of the room', 'Mon, Fri, Sat']];
+v10.weekGoals = { ...SEED_WEEK_GOALS, out: 4, convos: 5, approaches: 3, pages: 200 };
 v10.habits = SEED_HABITS.map((h, i) => ({ ...h, id: 'h' + i, createdAt: 1 }));
-v10.tasks = SEED_TASKS.filter((t) => !/signature story|standout piece|solo trip/.test(t.title)).map((t, i) => ({ ...t, id: 't' + i, createdAt: 1, status: 'pending' as const }));
+v10.tasks = SEED_TASKS.filter((t) => !/signature story/.test(t.title)).map((t, i) => ({ ...t, id: 't' + i, createdAt: 1, status: 'pending' as const }));
 const edited = structuredClone(v10);
 edited.schedule[2][1].find((r) => r[0] === '08:35')![2] = 'my own note';
 
@@ -28,14 +29,13 @@ assert.deepEqual(m.checks.find((c) => c[0] === 'gym')![3], [1, 2, 3, 4, 5]);
 assert.deepEqual(m.checks.find((c) => c[0] === 'startup')![3], [2, 4, 6]);
 assert.deepEqual(m.checks.find((c) => c[0] === 'out')![3], [1, 5, 6]);
 assert.equal(m.checks.find((c) => c[0] === 'protein')!.length, 3);
-assert.deepEqual(m.checks.find((c) => c[0] === 'preout')![3], [5, 6]);
-assert.equal(m.tasks.length, v10.tasks.length + 3);
+assert.ok(!m.checks.some((c) => c[0] === 'preout'), 'pre-out check is retired');
+assert.equal(m.tasks.length, v10.tasks.length + 1);
 for (const t of m.tasks) assert.ok(t.triggerWeek > 5 || t.status, t.title);
-for (const t of m.tasks.slice(-3)) assert.ok(t.triggerWeek > 5);
+for (const t of m.tasks.slice(-1)) assert.ok(t.triggerWeek > 5);
 assert.equal(m.schedule[1][1].find((r) => r[0] === '08:35')![2], NEW_MORNING_NOTE);
-assert.ok(m.schedule[5][1].find((r) => r[1].startsWith('Shower, best'))![2].includes('pre-out'));
-assert.ok(m.schedule[6][1].find((r) => r[1].startsWith('Photo drill'))![2].includes('pre-out'));
-assert.equal(m.schedule[5][1].find((r) => r[0] === '20:00')![3], 1); // flags preserved
+assert.ok(!m.schedule[6][1].find((r) => r[1].startsWith('Photo drill'))![2].includes('pre-out'));
+assert.equal(m.schedule[1][1].find((r) => r[0] === '15:10')![3], 1); // flags preserved
 
 // idempotent: re-run at older version on migrated output changes nothing
 const again = migrateState({ ...m, seedVersion: 10 });
@@ -50,8 +50,8 @@ assert.equal(me.schedule[1][1].find((r) => r[0] === '08:35')![2], NEW_MORNING_NO
 // fresh install
 const fresh = migrateState({ ...EMPTY_STATE });
 assert.equal(fresh.plans.filter((p) => p.id === 'presence').length, 1);
-assert.equal(fresh.checks.filter((c) => c[0] === 'preout').length, 1);
-assert.equal(fresh.tasks.filter((t) => t.title === 'Plan a short solo trip').length, 1);
+assert.equal(fresh.checks.filter((c) => c[0] === 'preout' || c[0] === 'out').length, 0);
+assert.equal(fresh.tasks.filter((t) => /tailor|standout|solo trip/.test(t.title)).length, 0);
 assert.equal(fresh.plans.find((p) => p.id === 'speak')!.how!.filter((h) => h.includes('Voice, pace')).length, 1);
 
 // parseState
@@ -71,3 +71,21 @@ v12.days = { '2026-10-01': { c: { gym: true }, n: { convos: 3, approaches: 1, 'h
 const m13 = migrateState(v12);
 assert.deepEqual(m13.days['2026-10-01'], { c: { gym: true }, n: { 'habit:h0': 2 } });
 console.log('v13 ok');
+
+// parked tasks and Later items survive parseState; bad ones are dropped
+const pl = parseState({
+  tasks: [{ id: 't1', title: 'Parked', status: 'pending', triggerWeek: 3, parked: true }, { id: 't2', title: 'Live', status: 'pending', triggerWeek: 3 }],
+  later: [
+    { id: 'l1', kind: 'rows', title: 'Monday café', dow: 1, rows: [['18:30', 'Your café', 'n', 1, 'places', 'A'], ['bad', 'x', 'y']], parkedAt: 5 },
+    { id: 'l2', kind: 'check', title: 'Out', check: ['out', 'Got out', 'Mon', [1, 5]], goal: 4, parkedAt: 6 },
+    { id: 'l3', kind: 'rows', title: 'no rows', dow: 1, rows: [], parkedAt: 7 },
+    { id: 'l4', kind: 'nope', title: 'x' },
+  ],
+});
+assert.equal(pl.tasks[0].parked, true);
+assert.equal(pl.tasks[1].parked, undefined);
+assert.deepEqual(pl.later.map((l) => l.id), ['l1', 'l2']);
+assert.equal(pl.later[0].rows!.length, 1);
+assert.equal(pl.later[1].goal, 4);
+assert.deepEqual(parseState({}).later, []);
+console.log('later ok');

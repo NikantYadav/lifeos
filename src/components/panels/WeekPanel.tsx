@@ -66,7 +66,7 @@ export default function WeekPanel({ state, curWeek, todayKey }: { state: AppStat
       <h2>Lifetime</h2>
       <div className="box">
         <ul className="sched">
-          {LIFETIME_ROWS.map(([k, lbl]) => (
+          {LIFETIME_ROWS.filter(([k]) => k === 'approaches' || state.checks.some((c) => c[0] === k)).map(([k, lbl]) => (
             <li key={k}>
               <span className="d">
                 <b>{lifetimeCount(state, k)}</b> {lbl}

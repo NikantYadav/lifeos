@@ -1,12 +1,7 @@
 import {
-  NEW_FRI_OUT_NOTE,
   NEW_MORNING_NOTE,
-  NEW_SAT_DRILL_NOTE,
   NEW_TASKS_V11,
-  OLD_FRI_OUT_NOTE,
   OLD_MORNING_NOTE,
-  OLD_SAT_DRILL_NOTE,
-  PREOUT_CHECK,
   PRESENCE_PLAN,
   SEED_CHECKS,
   SEED_HABITS,
@@ -64,8 +59,6 @@ const CHECK_DAYS_V11: Record<string, number[]> = {
 /** [weekday, time, title, old note, new note]: rewritten on seedVersion -> 11 only if the note is still the old seed text. */
 const SCHEDULE_NOTES_V11: [number, string, string, string, string][] = [
   ...[1, 2, 3, 4, 5].map((d): [number, string, string, string, string] => [d, '08:35', 'Shower, breakfast', OLD_MORNING_NOTE, NEW_MORNING_NOTE]),
-  [5, '18:30', 'Shower, best outfit of the week', OLD_FRI_OUT_NOTE, NEW_FRI_OUT_NOTE],
-  [6, '18:45', 'Photo drill — 10 min', OLD_SAT_DRILL_NOTE, NEW_SAT_DRILL_NOTE],
 ];
 
 /** Plan id -> `how` line appended on seedVersion -> 11 if not already present. */
@@ -73,7 +66,6 @@ const HOW_ADDITIONS_V11: Record<string, string> = { speak: SPEAK_HOW_V11, style:
 
 /** Goals from earlier seeds, replaced only if the user never changed them. */
 const OLD_HOURS_GOALS = new Set([13, 10, 5]);
-const OLD_OUT_GOALS = new Set([5]);
 
 /** Startup `how` line that stopped being true once mornings became wake-and-go. */
 const REMOVED_STARTUP_HOW = 'Nothing gets scheduled before 11am. That is the wall.';
@@ -188,7 +180,6 @@ export function migrateState(state: AppState): AppState {
     );
     const goals = { ...seeded.weekGoals };
     if (OLD_HOURS_GOALS.has(goals.hours)) goals.hours = SEED_WEEK_GOALS.hours;
-    if (OLD_OUT_GOALS.has(goals.out)) goals.out = SEED_WEEK_GOALS.out;
     seeded.weekGoals = goals;
   }
 
@@ -239,9 +230,6 @@ export function migrateState(state: AppState): AppState {
     seeded.checks = seeded.checks.map((c) =>
       c[3] === undefined && CHECK_DAYS_V11[c[0]] ? [c[0], c[1], c[2], [...CHECK_DAYS_V11[c[0]]]] : c
     );
-    if (!seeded.checks.some((c) => c[0] === PREOUT_CHECK[0])) {
-      seeded.checks = [...seeded.checks, structuredClone(PREOUT_CHECK)];
-    }
 
     const schedule = { ...seeded.schedule };
     for (const [dow, time, title, oldNote, newNote] of SCHEDULE_NOTES_V11) {

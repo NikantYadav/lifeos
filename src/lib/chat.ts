@@ -120,7 +120,7 @@ export function buildChatContext(state: AppState, now: Date) {
     scheduleKeyBlockKeys: keyBlockKeys,
     weekGoals: state.weekGoals,
     pendingTasks: state.tasks
-      .filter((t) => t.status === 'pending')
+      .filter((t) => t.status === 'pending' && !t.parked)
       .map((t) => ({ id: t.id, title: t.title, detail: t.detail, planId: t.planId, triggerWeek: t.triggerWeek })),
     habits: state.habits.map((h) => ({ id: h.id, title: h.title, planId: h.planId, cadence: h.cadence, lastDone: h.lastDone })),
     people: state.people.map((p) => ({ id: p.id, name: p.name, where: p.where, stage: p.stage, last: p.last })),
@@ -159,6 +159,8 @@ Diff kinds (each needs a short "reason"; fill "before"/"after" as short text for
 10. "milestoneCheck" — record how a plan milestone went: planId, week (must be an existing milestone week of that plan), status "hit"|"partial"|"missed", optional note. Only when the user tells you the result.
 
 Rules:
+- NOTHING you say has happened. Never write that you logged/added/changed/moved/updated/removed/marked anything. Phrase every change as a proposal ("I can log X, confirm below"). Every action you mention in "reply" MUST have a matching entry in proposedDiffs; if you cannot emit a valid diff for it, do not mention it as an action.
+- If the user mentions something loggable (a missed block, a habit, a weight) with no matching target/key/id in DATA, ask a clarifying question instead of claiming it. Never claim an action you cannot express as a diff.
 - Never propose changes to a plan's "bad" or "ask" fields; they are fixed and not shown to you.
 - Never create a new plan unless the user asks for one. Never invent ids or keys for existing things: ids and keys for edit/drop/retime/log/update/remove must come from DATA.
 - Log only what the user states they did. Do not log on your own initiative.

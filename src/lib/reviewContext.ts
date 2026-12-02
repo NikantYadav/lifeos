@@ -62,7 +62,7 @@ export function buildReviewContext(state: AppState, now: Date): ReviewContext {
     .map((a) => ({ date: a.date, outcome: a.out, lesson: a.lesson }));
 
   const pendingTasks = state.tasks
-    .filter((t) => t.status === 'pending')
+    .filter((t) => t.status === 'pending' && !t.parked)
     .map((t) => ({
       id: t.id,
       title: t.title,

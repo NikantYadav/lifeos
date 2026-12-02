@@ -23,10 +23,7 @@ export const DAYNAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
  */
 export const OLD_MORNING_NOTE = '6 eggs, boiled last night. Bag is already packed.';
 export const NEW_MORNING_NOTE = '6 eggs, boiled last night. Bag is already packed. Then the 2-minute micro-routine: cold water on your face, 10 push-ups, posture check, one line on what today’s win is.';
-export const OLD_FRI_OUT_NOTE = 'Take a 20-min nap first if the week took it out of you.';
-export const NEW_FRI_OUT_NOTE = 'Take a 20-min nap first if the week took it out of you. Then run the pre-out checklist: cold shower, 1-min breathing, posture, one story ready, outfit.';
 export const OLD_SAT_DRILL_NOTE = 'Mirror. Five positions cold — weight on back foot, three-quarter turn, walking shot, leaning, candid laugh. You are dressed anyway.';
-export const NEW_SAT_DRILL_NOTE = OLD_SAT_DRILL_NOTE + ' Run the pre-out checklist after: 1-min breathing, posture, one story ready.';
 
 const NECK_ROW = (t: string): SchedRow => [t, 'Neck exercises — 5 min', 'Isometrics, sideways stretches, chin tucks', 1, 'neck'];
 const POSTURE_ROW = (t: string): SchedRow => [t, 'Posture — 5 min', 'Wall angels, doorway chest stretch, prone Y-raise', 1, 'posture'];
@@ -68,10 +65,8 @@ const BEDTIME: SchedRow[] = [
 ];
 
 export const SEED_SCHEDULE: WeekSchedule = {
-  1: ['Monday — office. Chest, biceps. Café night.', [
+  1: ['Monday — office. Chest, biceps.', [
     ...officeDay('Chest, biceps'),
-    ['18:30', 'Your café — 90 min', "Same table, same time. Read + 2 conversations + 1 approach. Learn the staff's names.", 1, 'places', 'A'],
-    ['18:30', 'New place — 90 min', 'A café you have never been to, or a Zone A meetup. Quiet nights are when the staff have time to talk.', 1, 'places', 'B'],
     ['20:15', 'Dinner', ''],
     IMPROMPTU_ROW('21:30'),
     ['21:45', 'Free', 'Anything or nothing.'],
@@ -96,36 +91,29 @@ export const SEED_SCHEDULE: WeekSchedule = {
     ...STARTUP_EVENING,
     ...BEDTIME,
   ]],
-  5: ['Friday — office. Back, triceps, shoulders. Out.', [
+  5: ['Friday — office. Back, triceps, shoulders.', [
     ...officeDay('Back, triceps, shoulders'),
-    NECK_ROW('18:15'),
-    POSTURE_ROW('18:20'),
-    KEGEL_ROW('18:25'),
-    ['18:30', 'Shower, best outfit of the week', NEW_FRI_OUT_NOTE],
-    JOURNAL_ROW('19:15', 'Write today down before you head out'),
-    ['20:00', 'Out', 'You make the plan and you make the group chat, even if it is four people. Take photos of everyone. Leave while it is still good.', 1, 'social'],
-    ['00:30', 'Home', 'Home by 00:30. Saturday is worth more than the last hour.'],
-    ['01:00', 'Sleep', '8 hours — wake at 09:00.'],
+    ['20:15', 'Dinner', ''],
+    ['21:00', 'Free', 'Stay in. Call someone, watch something.', 1],
+    ...BEDTIME.filter((r) => r[1] !== 'Prep tomorrow — 10 min'),
   ]],
-  6: ['Saturday — build block, swim, friends.', [
+  6: ['Saturday — build block, swim.', [
     ['09:00', 'Wake', 'Slow breakfast.'],
     NECK_ROW('09:45'),
     POSTURE_ROW('09:50'),
     ['10:30', 'Startup — 3h', 'The long block of the week. One sentence first: what ships by 13:30.', 1, 'startup'],
-    ['13:30', 'Lunch somewhere new', 'Bring the book if you are solo'],
     ['15:00', 'Free', 'Errands, nap, whatever the week did not leave room for.', 1],
     ['16:00', 'Swimming — 90 min', 'Machaxi Nadando, Varthur. From week 5.', 1, 'swim'],
     ['17:30', 'Rest', ''],
     KEGEL_ROW('18:30'),
-    ['18:45', 'Photo drill — 10 min', NEW_SAT_DRILL_NOTE, 1, 'dating'],
-    ['19:30', 'Social', "Your group, someone's place, a Koramangala startup thing twice a month", 1, 'social'],
-    JOURNAL_ROW('00:00', 'Home. Five lines, then bed.'),
+    ['18:45', 'Photo drill — 10 min', OLD_SAT_DRILL_NOTE, 1, 'dating'],
+    ['20:15', 'Dinner', ''],
+    ['21:00', 'Free', 'Nothing on purpose.', 1],
+    JOURNAL_ROW('23:45', 'Five lines, then bed.'),
     ['00:30', 'Sleep', '8 hours.'],
   ]],
   0: ['Sunday — rest and reset. No work.', [
     ['08:30', 'Wake', 'No alarm pressure.'],
-    ['10:00', 'Brunch with someone', 'Invite someone from Friday or Saturday. You make the plan.', 1, 'social', 'A'],
-    ['10:00', 'Slow café morning', 'Book, coffee, phone away. Talk to whoever is next to you if it happens.', 1, 'read', 'B'],
     ['11:30', 'Groceries', '2 trays eggs, whey, curd, peanut butter, oats, bananas', undefined, 'food'],
     ['12:15', 'Laundry, admin', ''],
     ['13:00', 'Nothing', 'Prescribed. Movie, nap, scroll if you want.', 1],
@@ -153,8 +141,6 @@ export const SPLIT: [string, string, string][] = [
  */
 export const DAILY_GYM_ADDONS = 'Shrugs · Face pulls';
 
-/** Added on the seedVersion -> 11 step (and seeded fresh); see migrate.ts. */
-export const PREOUT_CHECK: Check = ['preout', 'Pre-out checklist', 'Cold shower · 1-min breathing · posture · one story ready · outfit', [5, 6]];
 
 /** Lines appended to existing plans' `how` on the seedVersion -> 11 step; also baked into SEED_PLANS. */
 export const SPEAK_HOW_V11 = '<b>Voice, pace, fillers.</b> In the nightly voice note, listen for three things: voice from the chest, a slower cadence with deliberate pauses, and every "um". Count the ums. Next night, beat the count.';
@@ -177,8 +163,6 @@ export const PRESENCE_PLAN: Plan = { id: 'presence', name: 'Presence and voice',
 /** Tasks added on the seedVersion -> 11 step (appended only if the title is absent). */
 export const NEW_TASKS_V11: Omit<Task, 'id' | 'createdAt' | 'status'>[] = [
   { title: 'Craft one signature story', detail: 'One story, 90 seconds, a last line decided in advance. Tell it until it lands every time.', planId: 'speak', triggerWeek: 9 },
-  { title: 'Buy one standout piece — a jacket or shoes you wear until broken in', detail: 'One item with character. Fit it, then wear it on repeat.', planId: 'style', triggerWeek: 8 },
-  { title: 'Plan a short solo trip', detail: 'A weekend away by yourself. Good for stories, confidence and presence.', planId: 'presence', triggerWeek: 18 },
 ];
 
 export const SEED_PLANS: Plan[] = [
@@ -319,16 +303,14 @@ export const SEED_CHECKS: Check[] = [
   ['gym', 'Gym done', 'Mon–Fri', [1, 2, 3, 4, 5]],
   ['startup', 'Startup block done', 'Tue, Thu evening, Sat', [2, 4, 6]],
   ['protein', '100g+ protein', ''],
-  ['out', 'Got out of the room', 'Mon, Fri, Sat', [1, 5, 6]],
   ['record', 'Voice note recorded', '5 min, listen back once'],
   ['russian', 'Russian, 20 min', 'Weekdays, on the bus', [1, 2, 3, 4, 5]],
   ['read', 'Read', ''],
   ['skin', 'Skin routine, AM + PM', ''],
-  PREOUT_CHECK,
 ];
 
 export const SEED_WEEK_GOALS: Record<string, number> = {
-  gym: 5, out: 4, protein: 6,
+  gym: 5, protein: 6,
 };
 
 /** Materialized into AppState.tasks by migrateState() on first load. */
@@ -338,7 +320,6 @@ export const SEED_TASKS: Omit<Task, 'id' | 'createdAt' | 'status'>[] = [
   { title: 'Start the flat search', detail: 'Zone A and toward Kadubeesanahalli — Marathahalli, AECS Layout, Munnekolala, Doddanekkundi, Kundalahalli.', planId: 'money', triggerWeek: 4 },
   { title: 'Book a swimming batch', detail: 'Coached adult beginner batch, not open swim. Machaxi Nadando, Varthur or a backup.', planId: 'swim', triggerWeek: 4 },
   { title: 'Build the style reference board', detail: 'Save 50 outfits you like, on tall lean men. Look for what repeats.', planId: 'style', triggerWeek: 4 },
-  { title: 'Take five items to a tailor', detail: 'Five tailored items beat ten new ones, for about ₹1,500.', planId: 'style', triggerWeek: 6 },
   { title: 'Shoot the real photo set', detail: '200 shots, keep six — clear face, full body, doing something, with friends, a place with character, personality.', planId: 'dating', triggerWeek: 18 },
   ...NEW_TASKS_V11,
 ];
