@@ -24,10 +24,10 @@ const presence = m.plans.find((p) => p.id === 'presence')!;
 assert.ok(presence && presence.milestones!.length === 3 && presence.how!.length === 9);
 assert.ok(m.plans.find((p) => p.id === 'speak')!.how!.some((h) => h.includes('Voice, pace')));
 assert.ok(m.plans.find((p) => p.id === 'style')!.how!.some((h) => h.includes('standout item')));
-assert.ok(m.plans.find((p) => p.id === 'social')!.how!.some((h) => h.includes('compliments')));
+assert.ok(!m.plans.some((p) => p.id === 'social')); // retired by v15
 assert.deepEqual(m.checks.find((c) => c[0] === 'gym')![3], [1, 2, 3, 4, 5]);
 assert.deepEqual(m.checks.find((c) => c[0] === 'startup')![3], [2, 4, 6]);
-assert.deepEqual(m.checks.find((c) => c[0] === 'out')![3], [1, 5, 6]);
+assert.ok(!m.checks.some((c) => c[0] === 'out')); // retired by v15
 assert.equal(m.checks.find((c) => c[0] === 'protein')!.length, 3);
 assert.ok(!m.checks.some((c) => c[0] === 'preout'), 'pre-out check is retired');
 assert.equal(m.tasks.length, v10.tasks.length + 1);
@@ -61,7 +61,7 @@ console.log('all ok');
 
 // v12: counter goals dropped, check goals kept.
 const m12 = migrateState(structuredClone(v10));
-assert.deepEqual(Object.keys(m12.weekGoals).sort(), ['gym', 'out', 'protein']);
+assert.deepEqual(Object.keys(m12.weekGoals).sort(), ['gym', 'protein']);
 console.log('v12 ok');
 
 // v13: counter numbers deleted from past days, habit counts kept.
@@ -96,9 +96,53 @@ v13.people = [{ id: 'p', name: 'Sam', where: 'gym', stage: 2, last: '2026-10-01'
 v13.familyMembers = [{ id: 'f', name: 'Mum', relation: 'mother', notes: '' }];
 v13.approaches = [{ id: 'a', date: '2026-10-01', where: 'x', opener: 'y', out: 'good', lesson: '' }];
 const m14 = migrateState(v13);
-assert.equal(m14.seedVersion, 14);
+assert.equal(m14.seedVersion, CURRENT_SEED_VERSION);
 assert.deepEqual(m14.people, []);
 assert.equal(m14.familyMembers.length, 1);
 assert.equal(m14.approaches.length, 1);
 assert.deepEqual(migrateState(m14), m14);
 console.log('v14 ok');
+
+// v15: retired plans/rows removed, flat items gone, goals filled from plans.
+const old15: AppState = structuredClone({ ...EMPTY_STATE, seedVersion: 14, startDate: '2026-09-15' });
+old15.plans = [
+  { id: 'social', name: 'Social circle', aim: 'x', milestones: [[6, 'm']] },
+  { id: 'approach', name: 'Cold approach', aim: 'x', milestones: [[5, 'm']] },
+  { id: 'places', name: 'Third spaces', aim: 'x', milestones: [[4, 'm']] },
+  { id: 'gym', name: 'Gym', aim: '80 to 86 kg', milestones: [[4, 'Logged'], [24, '~86 kg']] },
+  { id: 'money', name: 'Money and the flat', aim: 'Save about ₹47k a month. Move by 1 December.', milestones: [[5, 'Search started'], [11, 'Moved in'], [24, '₹2.35 lakh saved']] },
+];
+old15.schedule = { 1: ['Monday — office. Café night.', [['18:30', 'Your café — 90 min', '', 1, 'places', 'A'], ['19:00', 'Gym', '', 1, 'gym'], ['20:00', 'Out', '', 1, 'social'], ['00:30', 'Home', 'Home by 00:30. Sat.']]] };
+old15.checks = [['gym', 'Gym', ''], ['out', 'Out', '']];
+old15.weekGoals = { gym: 5, out: 4 };
+old15.tasks = [
+  { id: 't1', title: 'Start the flat search', detail: '', planId: 'money', triggerWeek: 4, status: 'pending', createdAt: 1 },
+  { id: 't2', title: 'Keep me', detail: '', planId: 'gym', triggerWeek: 4, status: 'pending', createdAt: 1 },
+  { id: 't3', title: 'Café thing', detail: '', planId: 'places', triggerWeek: 4, status: 'pending', createdAt: 1 },
+];
+old15.milestoneChecks = [{ id: 'c1', planId: 'gym', week: 4, description: 'Logged', status: 'hit', checkedAt: '2026-10-20' }];
+const m15 = migrateState(old15);
+assert.equal(m15.seedVersion, 15);
+assert.deepEqual(m15.plans.map((p) => p.id), ['gym', 'money']);
+assert.deepEqual(m15.plans[1].milestones, [[24, '₹2.35 lakh saved']]);
+assert.equal(m15.plans[1].name, 'Money'); assert.equal(m15.plans[1].aim, 'Save about ₹47k a month.');
+assert.deepEqual(m15.tasks.map((t) => t.title), ['Keep me']);
+assert.deepEqual(m15.checks.map((c) => c[0]), ['gym']);
+assert.deepEqual(m15.weekGoals, { gym: 5 });
+assert.equal(m15.schedule[1][0], 'Monday — office.');
+assert.deepEqual(m15.schedule[1][1].map((r) => r[1]), ['Gym']);
+assert.equal(m15.goals.length, 2);
+assert.equal(m15.goals[0].title, 'Gym'); assert.equal(m15.goals[0].area, 'health');
+assert.deepEqual(m15.goals[0].steps.map((x) => x.done), [true, false]);
+assert.equal(m15.goals[1].area, 'money');
+assert.ok(m15.goals[0].targetDate && /^\d{4}-\d{2}-\d{2}$/.test(m15.goals[0].targetDate!));
+// goals already present are never overwritten; second run is a no-op
+assert.deepEqual(migrateState(m15), m15);
+const withGoal = migrateState({ ...old15, goals: [{ id: 'g', title: 'Mine', area: 'personal', status: 'active', steps: [], createdAt: 1 }] });
+assert.deepEqual(withGoal.goals.map((g) => g.title), ['Mine']);
+// fresh15 seed: no retired plans, goals filled, no flat milestones
+const fresh15 = migrateState(structuredClone({ ...EMPTY_STATE, startDate: '2026-09-15' }));
+assert.ok(!fresh15.plans.some((p) => ['social', 'approach', 'places'].includes(p.id)));
+assert.ok(fresh15.goals.length > 5);
+assert.ok(!JSON.stringify(SEED_PLANS).includes('Search started'));
+console.log('v15 ok');

@@ -1,3 +1,4 @@
+import { goalsFromPlans } from './goalsFromPlans';
 import {
   NEW_MORNING_NOTE,
   NEW_TASKS_V11,
@@ -18,7 +19,7 @@ import { AppState, newId } from './types';
 import { iso } from './dates';
 
 /** Bump when the seed shape in data.ts changes, to re-run migration once more. */
-export const CURRENT_SEED_VERSION = 14;
+export const CURRENT_SEED_VERSION = 15;
 
 /**
  * Titles removed from SEED_TASKS/SEED_HABITS after some deployments had
@@ -247,6 +248,40 @@ export function migrateState(state: AppState): AppState {
       ];
     }
     seeded.schedule = schedule;
+  }
+
+  if (state.seedVersion < 15) {
+    // 2026-12-02, user's request: the social circle, cold approach and third-space plans are retired,
+    // the flat is done, and the Goals list is filled from the plans.
+    const GONE = new Set(['social', 'approach', 'places']);
+    seeded.plans = seeded.plans.filter((p) => !GONE.has(p.id));
+    seeded.tasks = seeded.tasks.filter((t) => !(t.planId && GONE.has(t.planId)) && !(t.title === 'Start the flat search' && t.status === 'pending'));
+    seeded.habits = seeded.habits.filter((h) => !(h.planId && GONE.has(h.planId)));
+    seeded.milestoneChecks = seeded.milestoneChecks.filter((m) => !GONE.has(m.planId));
+    seeded.checks = seeded.checks.filter((c) => !GONE.has(c[0]) && c[0] !== 'out');
+    seeded.weekGoals = Object.fromEntries(Object.entries(seeded.weekGoals).filter(([k]) => !GONE.has(k) && k !== 'out' && k !== 'approaches'));
+    seeded.plans = seeded.plans.map((p) =>
+      p.id !== 'money'
+        ? p
+        : {
+            ...p,
+            name: p.name === 'Money and the flat' ? 'Money' : p.name,
+            aim: p.aim === 'Save about ₹47k a month. Move by 1 December.' ? 'Save about ₹47k a month.' : p.aim,
+            milestones: p.milestones?.filter(([, d]) => d !== 'Search started' && d !== 'Moved in'),
+          }
+    );
+
+    const DROP_TITLES = new Set(['Lunch somewhere new', 'Brunch with someone', 'Slow café morning', 'Social', 'Your café — 90 min', 'New place — 90 min', 'Out']);
+    const schedule: typeof seeded.schedule = {};
+    for (const [k, [label, rows]] of Object.entries(seeded.schedule)) {
+      schedule[Number(k)] = [
+        label.replace(/\s*Caf[eé] night\.?/i, '').replace(/\s*Out\.\s*$/, '').replace(/, friends\.$/, '.'),
+        rows.filter((r) => !(r[4] && GONE.has(r[4])) && !DROP_TITLES.has(r[1]) && !r[2].startsWith('Home by 00:30')),
+      ];
+    }
+    seeded.schedule = schedule;
+
+    if (seeded.goals.length === 0) seeded.goals = goalsFromPlans(seeded);
   }
 
   return seeded;

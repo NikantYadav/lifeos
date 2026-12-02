@@ -11,7 +11,6 @@ const SLUG = /^[a-z0-9-]{2,32}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PLAN_FIELDS = new Set(['aim', 'when', 'where', 'how', 'quota', 'warn', 'milestones']);
 const ARRAY_FIELDS = new Set(['when', 'where', 'how', 'quota']);
-const OUTCOMES = new Set(['bailed', 'short', 'good', 'ig', 'closed']);
 
 function cleanDays(v: unknown): number[] | undefined {
   if (!Array.isArray(v)) return undefined;
@@ -216,13 +215,6 @@ export function applyChatDiff(draft: AppState, d: ProposedDiff, todayKey: string
         if (draft.baselineKg == null) draft.baselineKg = kg;
         return null;
       }
-      if (d.target === 'approach') {
-        const a = d.approach;
-        if (!a || !OUTCOMES.has(a.out)) return 'The approach outcome is not valid.';
-        if (!a.where?.trim() && !a.opener?.trim()) return 'The approach needs a place or an opener.';
-        draft.approaches.push({ id: newId(), date, where: a.where ?? '', opener: a.opener ?? '', out: a.out, lesson: a.lesson ?? '' });
-        return null;
-      }
       return "This kind of log entry isn't supported.";
     }
 
@@ -275,7 +267,7 @@ export function describeDiff(d: ProposedDiff, state: AppState): string {
     case 'log':
       if (d.target === 'check') return `Mark "${d.key}" ${d.done ? 'done' : 'not done'} on ${d.date}`;
       if (d.target === 'weight') return `Log weight ${d.kg} kg on ${d.date}`;
-      return `Log approach on ${d.date}`;
+      return `Log entry on ${d.date}`;
     case 'milestoneCheck':
       return `${plan(d.planId)} week ${(d.week ?? 0) + 1} milestone: ${d.status}`;
   }

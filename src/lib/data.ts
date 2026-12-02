@@ -141,7 +141,6 @@ export const SPLIT: [string, string, string][] = [
  */
 export const DAILY_GYM_ADDONS = 'Shrugs · Face pulls';
 
-
 /** Lines appended to existing plans' `how` on the seedVersion -> 11 step; also baked into SEED_PLANS. */
 export const SPEAK_HOW_V11 = '<b>Voice, pace, fillers.</b> In the nightly voice note, listen for three things: voice from the chest, a slower cadence with deliberate pauses, and every "um". Count the ums. Next night, beat the count.';
 export const STYLE_HOW_V11 = '<b>One standout item.</b> A jacket or a pair of shoes with real character that you wear until it is broken in. Plain basics plus one piece people remember beats a full outfit that blends in.';
@@ -176,27 +175,6 @@ export const SEED_PLANS: Plan[] = [
       '<b>Treat people as equals.</b> At startup meetups you will meet founders you look up to. The moment you look up, you start trying too hard, and that is what kills the connection. Admire the work, treat the person normally.',
       '<b>Do not lock in.</b> Staying in your room eats your appetite for life. Five evenings out is not about productivity, it is about not going flat.'],
     warn: 'Where the case study does not transfer: he was in an expat scene where everyone was new, alone and actively hunting for friends, and he had six years of practice plus an Instagram following. Bangalore is a settled city — most people already have their circle. Same tactics, slower results. His 60 days is your six months. Do not read his timeline as your benchmark.' },
-
-  { id: 'social', name: 'Social circle', aim: 'From nobody to 3–4 close friends and 2–3 groups by March.',
-    when: ['Mon 18:30 café — your regular one week, a new place the next', 'Fri 20:00 out — home by 00:30', 'Sat 19:30 social', 'Sun 10:00 brunch with someone, every other week'],
-    where: ['Machaxi Scooled Badminton, AECS Layout (0.2 km) — solo slots on Playo, ₹150–350', 'PlayTM Sports Arena Marathahalli · Sporthood Doddanekundi · Gamezy Shuttle Hub Munnekolala · iSports Arena Kundalahalli Gate', 'Whitefield Run Club — weekend mornings, 3K plus games', 'Whitefield Reads — Saturdays, free', 'One café in Marathahalli you go to every Monday'],
-    how: ['Book the SAME Playo slot four weeks running. Same regulars come back. That is the trick.', 'Week 4, ask straight out: "Do you all have a group? Add me, I am here every Tuesday."', '<b>Find the organiser.</b> At the run club, the court, the meetup — talk to whoever runs it. One person who knows fifty people is worth fifty people.', 'Exchange Instagram, not numbers.', '<b>The camera trick.</b> Take good photos of people on your phone at anything social. Show them the shot. They will want it — "give me your Instagram, I will send it." You get the handle, they get something they actually wanted, and you get reps at photography for your own photos later. Free, and it works every single time.', 'Follow up inside 48 hours with something in it: the photo, a link, the city guide, a booking.', 'Third time you see someone, make it a group of 3–4 and bring someone from a different context.', 'Start the WhatsApp group yourself. Name it for the activity — "Tuesday Badminton" — not the people. You post the booking link each week. That is the whole job, and it makes you the hub.', 'After any activity with new people, bundle them into a chat the same night. Activity chat becomes a friend chat within a month.', SOCIAL_HOW_V11],
-    quota: ['5 new conversations', '2 Instagram exchanges', '1 invite sent', '1 follow-up message'],
-    milestones: [[6, '12 acquaintances, 4 people you text, in 1 group chat'], [12, '2 groups, 1 you run, 8 you text'], [18, 'First party at your flat'], [24, '25–35 acquaintances, 10–12 you text, 3–4 close']] },
-
-  { id: 'approach', name: 'Cold approach', aim: '80–100 approaches by March. The number you control is approaches made, not outcomes.',
-    when: ['Every day — Level 0: 3 conversations with anyone', 'Mon 18:30–20:00 café — 1', 'Sun café morning, every other week — 1 if it happens', 'Fri and Sat nights — free-form'],
-    where: ['Cafés with shared seating in Marathahalli and Brookefield', 'Post-run coffee on Sunday — best context you have', 'Bookshops, Whitefield Reads gathering at the end, meetups, house parties', 'Metro to Indiranagar on a Saturday — Church Street, cafés, bookshops'],
-    how: ['<b>Level 0, from today.</b> 3 unnecessary conversations a day with anyone. Zero stakes, builds the muscle.', '<b>Level 1, week 3.</b> 2 a week. No intent signal. Leave inside a minute.', '<b>Level 2, week 6.</b> 3–5 a week. Three or four minutes. One real point of interest. Leave before it dies.', '<b>Level 3, week 10.</b> Ask for Instagram when there is signal — she asks things back, the conversation restarts itself, her body is turned toward you.', '<b>Level 4, week 14.</b> Convert to a first meet. Short, cheap, daytime.', '<b>Reframe the nerves.</b> Same physical feeling as excitement. You are offering someone two minutes of conversation, not demanding anything. Assume every stranger is a friend you have not met yet — until they show you otherwise.', 'Open on the situation, not on her. "Is that book any good?"', 'Say why you came over inside 20 seconds. Ambiguity is what makes it uncomfortable, not directness.', 'Plan to leave in three minutes.', 'Three seconds. Move before the debate starts — the debate never says go.', 'First one in the first 20 minutes of being out. The first one is a tax.', 'The camera trick works here too, but only where photos are normal — a party, an event, a group thing. Not at a café with a stranger.', 'Log it the same day. One line on what to change.'],
-    good: 'Take the first no, warmly, straight away. Short answers, body turned away, phone picked up, headphones back in, nothing asked in return. Two of those, say nice to meet you, and go. The man who leaves cleanly never becomes a story.',
-    bad: 'Never at your office or the office gym. Never with staff who cannot walk away, like baristas and servers. Never someone head-down with headphones in a focused setting. Never alone at night in an empty place. Never drunk.',
-    milestones: [[5, 'Level 1 running'], [10, 'Level 2, 30 logged'], [14, 'First Instagram from a cold approach'], [24, '80–100 logged, 8–10 handles, 3–4 dates']] },
-
-  { id: 'places', name: 'Third spaces and connectors', aim: 'Three places in Bangalore where they know your name.',
-    when: ['Mon 18:30 — your café (week A) / a new place (week B)', 'Sat lunch — somewhere new each week'],
-    where: ['One café in Marathahalli or Brookefield. Pick it in week 1 and commit.', 'One badminton venue. Same one.', 'One run club.'],
-    how: ['<b>Pick one café and go every Monday.</b> Same table, same time. By week four the staff know your order. By week eight they know your name. That is a third space — somewhere away from home that feels like home, and somewhere you can bring people.', "<b>Learn the staff's names.</b> The barista, the court manager, the juice stall guy, the guy at the gym desk. Costs nothing, changes how it feels to walk in.", '<b>Befriend the manager.</b> Of your café, your court, wherever you end up regularly. It gets you slots when they are full, and it looks good when you bring people.', '<b>Go to new places on quiet nights.</b> Thursday, not Saturday. On a dead night you can actually talk to the staff and the owner. On a busy night you are one of two hundred.', '<b>Connectors are worth fifty people.</b> Run club organisers, whoever runs the badminton group, the person who hosts things. Make a point of talking to them. Offer to help. Raise your hand.', "<b>Build a Bangalore guide.</b> A Google Maps list of your actual favourite spots — cafés, food, courts, weekend trips. Two reasons it is worth it: anyone new in the city wants it, and it gives you something to give away, which is the easiest reason in the world to ask for someone's Instagram and the easiest 48-hour follow-up you will ever send."],
-    milestones: [[4, 'Café picked, staff recognise you'], [8, 'Guide has 25 places on it'], [16, 'You are on first-name terms at three places']] },
 
   { id: 'dating', name: 'Dating and photos', aim: 'Real photos by late January, dating live for the last six weeks.',
     when: ['Photo drill: 10 min, Sat before going out', 'Self-timer set: once a month — prop the phone on a timer, 30 solo shots practicing the five positions, keep your best 3', 'Real shoot: week 19, a Saturday'],
@@ -290,11 +268,11 @@ export const SEED_PLANS: Plan[] = [
     how: ["<b>Step 1.</b> Save 50 outfits you like, on tall lean men. Look for what repeats — that is your taste.", '<b>Step 2.</b> Fit before buying. At 6\'3" your problem is length. Take five things you own to a tailor. Five tailored items beat ten new ones, for ₹1,500.', '<b>Step 3.</b> Three uniforms. Plain heavy tee + straight trousers + clean sneakers · overshirt over a tee + trousers · polo + chinos.', '<b>Step 4.</b> Replace in order: shoes, trousers, good plain tees, one overshirt.', 'Skip oversized. On 6\'3" and 80 kg it reads as a tent.', 'Retire cargos from anything social.', 'One barber, every three weeks. Beard shaped professionally once. One fragrance.', STYLE_HOW_V11],
     milestones: [[7, 'Board done, five items tailored'], [14, 'Three uniforms working'], [24, 'You get told you dress well']] },
 
-  { id: 'money', name: 'Money and the flat', aim: 'Save about ₹47k a month. Move by 1 December.',
+  { id: 'money', name: 'Money and the flat', aim: 'Save about ₹47k a month.',
     when: ['Flat search starts week 5', 'Move by 1 December'],
     where: ['Zone A and slightly toward Kadubeesanahalli — Marathahalli, AECS Layout, Munnekolala, Doddanekkundi, Kundalahalli. Do not move further from the office; ORR roadworks run October to January.'],
     how: ['Rough month: PG or flat 20–25k · food outside PG 9k · bus tickets and autos 2.5k · social 8k · skin and grooming 2.5k · clothes 3k · swimming and italki 3.5k · buffer 3k.', 'Bus: individual tickets, ₹15–25 a trip, roughly ₹1,200–1,500 a month.', '2BHK in that belt is roughly ₹30–45k, so ₹15–23k each. Add ₹4–6k for food once PG meals go.', 'Keep ₹1.5–2.5 lakh liquid for the deposit.'],
-    milestones: [[5, 'Search started'], [11, 'Moved in'], [24, '~₹2.35 lakh saved']] },
+    milestones: [[24, '~₹2.35 lakh saved']] },
 
   PRESENCE_PLAN,
 ];
@@ -317,7 +295,6 @@ export const SEED_WEEK_GOALS: Record<string, number> = {
 export const SEED_TASKS: Omit<Task, 'id' | 'createdAt' | 'status'>[] = [
   { title: 'Book the dermatologist', detail: 'Any dermatology clinic in Marathahalli or Whitefield. ₹700–1,500.', planId: 'skin', triggerWeek: 0 },
   { title: 'Baseline photos and weight', detail: 'Your before. It will be bad — that is the point. Gets you on the apps now.', planId: 'dating', triggerWeek: 1 },
-  { title: 'Start the flat search', detail: 'Zone A and toward Kadubeesanahalli — Marathahalli, AECS Layout, Munnekolala, Doddanekkundi, Kundalahalli.', planId: 'money', triggerWeek: 4 },
   { title: 'Book a swimming batch', detail: 'Coached adult beginner batch, not open swim. Machaxi Nadando, Varthur or a backup.', planId: 'swim', triggerWeek: 4 },
   { title: 'Build the style reference board', detail: 'Save 50 outfits you like, on tall lean men. Look for what repeats.', planId: 'style', triggerWeek: 4 },
   { title: 'Shoot the real photo set', detail: '200 shots, keep six — clear face, full body, doing something, with friends, a place with character, personality.', planId: 'dating', triggerWeek: 18 },
@@ -339,18 +316,15 @@ export const PHASES: [number, number, string, string[]][] = [
   [0, 1, "Weeks 1–2 · Get the frame up", [
     'Gym 5 days from tomorrow', 'All five startup blocks', 'Book the dermatologist this week',
     'Protein kit, chair, alarm clock',
-    'Baseline photos and weight', 'Level 0 approaches — 3 conversations a day']],
-  [2, 5, "Weeks 3–6 · Social engine on", [
-    'Monday café and Saturday social running', 'Weekly quota starts', 'Level 1 approaches — 2 a week',
-    'Camera habit — photos at everything social', 'Protein system running',
-    'DJ and Russian start (week 3)', 'Swimming starts (week 5)', 'Flat search starts (week 5)']],
+    'Baseline photos and weight']],
+  [2, 5, "Weeks 3–6 · Habits locked in", [
+    'Protein system running',
+    'DJ and Russian start (week 3)', 'Swimming starts (week 5)']],
   [6, 11, "Weeks 7–12 · Depth", [
-    'Level 2 approaches — 3–5 a week',
     'Style: reference board, tailor, three uniforms', 'Story bank at 10',
-    'MVP ships by 15 December', 'Move into the flat by 1 December', 'Start your own group chat']],
+    'MVP ships by 15 December']],
   [12, 17, "Weeks 13–18 · Depth continues", [
     'First DJ set at a gathering',
-    'Level 3 — asking for Instagram',
     'First users on the MVP', 'Swimming done by week 17']],
   [18, 23, "Weeks 19–24 · Compound and decide", [
     'Real photo set, profiles rebuilt', 'Dating live',

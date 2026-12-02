@@ -76,7 +76,6 @@ export function buildChatContext(state: AppState, now: Date) {
   });
 
   const recent: Record<string, { checks: Record<string, boolean>; counts: Record<string, number> }> = {};
-  const approachOutcomes: Record<string, number> = {};
   const recentKeys = new Set<string>();
   for (let i = 0; i < 14; i++) {
     const dt = new Date(z.utcDay - i * 864e5);
@@ -84,9 +83,6 @@ export function buildChatContext(state: AppState, now: Date) {
     recentKeys.add(key);
     const e = state.days[key];
     if (e) recent[key] = { checks: e.c, counts: e.n };
-  }
-  for (const a of state.approaches) {
-    if (recentKeys.has(a.date)) approachOutcomes[a.out] = (approachOutcomes[a.out] ?? 0) + 1;
   }
 
   const keyBlockKeys = [
@@ -124,7 +120,6 @@ export function buildChatContext(state: AppState, now: Date) {
       .filter((t) => t.status === 'pending' && !t.parked)
       .map((t) => ({ id: t.id, title: t.title, detail: t.detail, planId: t.planId, triggerWeek: t.triggerWeek })),
     habits: state.habits.map((h) => ({ id: h.id, title: h.title, planId: h.planId, cadence: h.cadence, lastDone: h.lastDone })),
-    approachesLast14DaysByOutcome: approachOutcomes,
     recentWeights: state.weights.slice(-5).map((w) => ({ date: w.date, kg: w.kg })),
     last14Days: recent,
     ...buildLifeContext(state, z.localDate, z.date),
@@ -157,7 +152,6 @@ Diff kinds (each needs a short "reason"; fill "before"/"after" as short text for
 9. "log" — log something on the user's behalf. ONLY when the user says they did something (or asks you to log it), never from a plan or an assumption. Still a proposal the user accepts. Set "target" and "date" (YYYY-MM-DD, today or up to 14 days back; resolve "yesterday"/"on Tuesday" from now.date):
    - target "check": key (an existing check key, or a key in scheduleKeyBlockKeys) and done true/false.
    - target "weight": kg (30-250).
-   - target "approach": approach {where, opener, out one of bailed|short|good|ig|closed, lesson}.
 10. "milestoneCheck" — record how a plan milestone went: planId, week (must be an existing milestone week of that plan), status "hit"|"partial"|"missed", optional note. Only when the user tells you the result.
 
 Rules:
@@ -254,21 +248,11 @@ export const CHAT_RESPONSE_SCHEMA = {
           sub: { type: 'string' },
           days: { type: 'array', items: { type: 'integer' }, nullable: true },
           // log
-          target: { type: 'string', enum: ['check', 'weight', 'approach'] },
+          target: { type: 'string', enum: ['check', 'weight'] },
           date: { type: 'string' },
           done: { type: 'boolean' },
           value: { type: 'number' },
           kg: { type: 'number' },
-          approach: {
-            type: 'object',
-            properties: {
-              where: { type: 'string' },
-              opener: { type: 'string' },
-              out: { type: 'string', enum: ['bailed', 'short', 'good', 'ig', 'closed'] },
-              lesson: { type: 'string' },
-            },
-            required: ['out'],
-          },
           // milestoneCheck
           week: { type: 'integer' },
           status: { type: 'string', enum: ['hit', 'partial', 'missed'] },

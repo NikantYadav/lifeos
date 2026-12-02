@@ -6,17 +6,11 @@ import { AppState } from '@/lib/types';
 
 /** The three that predict the rest, per the existing plan copy. Shown first, bigger. */
 const CORE_ROWS: [string, string][] = [
-  ['out', 'Evenings out'],
   ['hours', 'Startup hours'],
-  ['followups', 'Follow-ups'],
 ];
 
 const OTHER_ROWS: [string, string][] = [
   ['gym', 'Gym sessions'],
-  ['convos', 'Conversations'],
-  ['approaches', 'Approaches'],
-  ['ig', 'Instagram exchanges'],
-  ['invites', 'Invites sent'],
   ['protein', 'Protein days'],
   ['pages', 'Pages read'],
 ];
@@ -24,8 +18,6 @@ const OTHER_ROWS: [string, string][] = [
 /** Lifetime totals worth surfacing as fuel — key, label, streak-worthy? */
 const LIFETIME_ROWS: [string, string][] = [
   ['gym', 'gym sessions'],
-  ['approaches', 'strangers approached'],
-  ['out', 'evenings out'],
 ];
 
 function ScoreGrid({ rows, totals, goals }: { rows: [string, string][]; totals: Record<string, number>; goals: Record<string, number> }) {
@@ -56,8 +48,7 @@ export default function WeekPanel({ state, curWeek, todayKey }: { state: AppStat
 
   return (
     <section className="panel">
-      <h2>Core — this predicts the rest</h2>
-      <p className="note">Evenings out, startup hours, follow-up messages. 200 pages read can&apos;t hide a dead social week.</p>
+      <h2>Core</h2>
       <ScoreGrid rows={CORE_ROWS} totals={t} goals={state.weekGoals} />
 
       <h2>Everything else this week</h2>
@@ -66,7 +57,7 @@ export default function WeekPanel({ state, curWeek, todayKey }: { state: AppStat
       <h2>Lifetime</h2>
       <div className="box">
         <ul className="sched">
-          {LIFETIME_ROWS.filter(([k]) => k === 'approaches' || state.checks.some((c) => c[0] === k)).map(([k, lbl]) => (
+          {LIFETIME_ROWS.filter(([k]) => state.checks.some((c) => c[0] === k)).map(([k, lbl]) => (
             <li key={k}>
               <span className="d">
                 <b>{lifetimeCount(state, k)}</b> {lbl}

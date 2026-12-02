@@ -12,7 +12,6 @@ export interface ReviewContext {
   skipReasons: { date: string; checkKey: string; reason: string; note?: string }[];
   /** Goals, health and family & friends, read-only. */
   life: ReturnType<typeof buildLifeContext>;
-  approachLessons: { date: string; outcome: string; lesson: string }[];
   /** All pending tasks (not just overdue), with ids — a diff naming an existingId must reference one of these. */
   pendingTasks: { id: string; title: string; detail: string; planId?: string; triggerWeek: number; weeksOverdue: number }[];
   /** All habits, with ids — a diff naming an existingId must reference one of these. */
@@ -49,11 +48,6 @@ export function buildReviewContext(state: AppState, now: Date): ReviewContext {
     reason: s.reason,
     note: s.note,
   }));
-
-  const approachLessons = state.approaches
-    .filter((a) => a.lesson.trim())
-    .slice(-20)
-    .map((a) => ({ date: a.date, outcome: a.out, lesson: a.lesson }));
 
   const pendingTasks = state.tasks
     .filter((t) => t.status === 'pending' && !t.parked)
@@ -92,7 +86,6 @@ export function buildReviewContext(state: AppState, now: Date): ReviewContext {
     weeksOfHistory,
     skipReasons,
     life: buildLifeContext(state, now, iso(now)),
-    approachLessons,
     pendingTasks,
     habits,
     upcomingMilestones,

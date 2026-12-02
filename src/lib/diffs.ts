@@ -1,5 +1,5 @@
 import { zonedNow } from './chat';
-import { AppState, ApproachOutcome, HabitCadence, MilestoneStatus, NewPlanFields, Plan, ProposedDiff } from './types';
+import { AppState, HabitCadence, MilestoneStatus, NewPlanFields, Plan, ProposedDiff } from './types';
 
 const REVIEW_KINDS = new Set(['plan', 'schedule', 'weekGoals', 'task', 'habit']);
 const DIFF_FIELDS = new Set(['aim', 'when', 'where', 'how', 'quota', 'warn', 'milestones']);
@@ -22,9 +22,8 @@ export interface SanitizeOptions {
 
 const SLUG_RE = /^[a-z0-9-]{2,32}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const OUTCOMES = new Set(['bailed', 'short', 'good', 'ig', 'closed']);
 const STATUSES = new Set(['hit', 'partial', 'missed']);
-const LOG_TARGETS = new Set(['check', 'weight', 'approach']);
+const LOG_TARGETS = new Set(['check', 'weight']);
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -274,19 +273,6 @@ function sanitizeLog(obj: Record<string, unknown>, state: AppState, now: Date): 
     if (!isNum(obj.kg) || obj.kg < 30 || obj.kg > 250) return null;
     const existing = state.weights.find((w) => w.date === date);
     return { ...base, kg: obj.kg, before: existing ? existing.kg : null, after: obj.kg };
-  }
-  if (target === 'approach') {
-    const a = obj.approach;
-    if (typeof a !== 'object' || a === null) return null;
-    const o = a as Record<string, unknown>;
-    if (typeof o.out !== 'string' || !OUTCOMES.has(o.out)) return null;
-    const approach = {
-      where: typeof o.where === 'string' ? o.where.trim().slice(0, 100) : '',
-      opener: typeof o.opener === 'string' ? o.opener.trim().slice(0, 300) : '',
-      out: o.out as ApproachOutcome,
-      lesson: typeof o.lesson === 'string' ? o.lesson.trim().slice(0, 500) : '',
-    };
-    return { ...base, approach, before: null, after: approach };
   }
   return null;
 }

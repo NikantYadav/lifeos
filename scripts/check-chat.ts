@@ -213,11 +213,8 @@ for (const kg of [29.9, 250.1, undefined, 'a']) assert.equal(runN({ kind: 'log',
 assert.equal(runN({ kind: 'log', target: 'weight', date: '2026-10-22', kg: 30, reason: '' }).length, 1);
 // log: person is retired; every person diff is dropped
 assert.equal(runN({ kind: 'log', target: 'person', date: '2026-10-22', person: { name: 'Priya' }, reason: '' }).length, 0);
-// log: approach
-r = runN({ kind: 'log', target: 'approach', date: '2026-10-22', approach: { where: 'Third Wave', opener: 'hey', out: 'ig', lesson: 'l' }, reason: '' });
-assert.equal(r[0].before, null); assert.deepEqual(r[0].after, { where: 'Third Wave', opener: 'hey', out: 'ig', lesson: 'l' });
-for (const approach of [{ where: 'x', out: 'great' }, { where: 'x' }, 'str', null])
-  assert.equal(runN({ kind: 'log', target: 'approach', date: '2026-10-22', approach, reason: '' }).length, 0, JSON.stringify(approach));
+// log: approach is retired; dropped
+assert.equal(runN({ kind: 'log', target: 'approach', date: '2026-10-22', approach: { where: 'x', out: 'good' }, reason: '' }).length, 0);
 assert.equal(runN({ kind: 'log', target: 'bogus', date: '2026-10-22', reason: '' }).length, 0);
 assert.equal(sanitizeDiffs([{ kind: 'log', target: 'weight', date: '2026-10-22', kg: 80, reason: '' }], ids).length, 0); // review rejects
 
@@ -236,14 +233,14 @@ assert.equal(sanitizeDiffs([{ kind: 'check', op: 'remove', key: 'ghost', reason:
 
 // v2 context
 const ctx2 = buildChatContext(state, NOW);
-assert.deepEqual(ctx2.approachesLast14DaysByOutcome, { good: 1 });
+assert.equal((ctx2 as Record<string, unknown>).approachesLast14DaysByOutcome, undefined);
 assert.equal(ctx2.recentWeights.length, 5);
 assert.ok(!('counts' in ctx2));
 assert.equal(ctx2.last14Days['2026-10-21'].checks[ck[0]], true);
 assert.deepEqual(ctx2.plans[0].milestones, [{ week: 3, description: 'Three things' }, { week: 6, description: 'Six things' }]);
 assert.equal(ctx2.milestoneCheckIns.length, 1);
 assert.ok(buildSystemPrompt(state, NOW).includes('current week index is ' + ctx2.now.weekIndex));
-for (const k of ['newPlan', 'check', 'log', 'milestoneCheck', 'milestones', 'approach']) assert.ok(JSON.stringify(CHAT_RESPONSE_SCHEMA).includes(k), k);
+for (const k of ['newPlan', 'check', 'log', 'milestoneCheck', 'milestones']) assert.ok(JSON.stringify(CHAT_RESPONSE_SCHEMA).includes(k), k);
 assert.ok(!JSON.stringify(CHAT_RESPONSE_SCHEMA).includes('"bad"'));
 
 // trimming
