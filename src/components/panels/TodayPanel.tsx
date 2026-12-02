@@ -5,15 +5,10 @@ import { currentSchedIndex, rowsForWeek, weekLetter } from '@/lib/dates';
 import { AppState, DayEntry } from '@/lib/types';
 import { buildActivities, isHealthActivity } from '@/lib/activities';
 import Glance from '../Glance';
-import HabitList from '../HabitList';
+import { needsSummary } from '@/lib/needs';
 import type { Tab } from '../Nav';
-import MilestonePrompt, { dueMilestones } from '../MilestonePrompt';
 import SchedList from '../SchedList';
 import SkipReasonPrompt from '../SkipReasonPrompt';
-import SundayReview from '../SundayReview';
-import TaskList from '../TaskList';
-import { dueHabits } from '@/lib/habits';
-import { visibleTasks } from '@/lib/tasks';
 
 function getDay(state: AppState, key: string): DayEntry {
   return state.days[key] ?? { c: {}, n: {} };
@@ -158,12 +153,7 @@ export default function TodayPanel({
   // Not-done first, done sunk to the bottom.
   const ordered = [...activities].sort((a, b) => Number(!!day.c[a.key]) - Number(!!day.c[b.key]));
 
-  // Everything that wants an answer today, counted so nothing hides in a scroll.
-  const nTasks = visibleTasks(state.tasks, curWeek).length;
-  const nHabits = dueHabits(state.habits, today).length;
-  const nMilestones = dueMilestones(state, today).length;
-  const isSunday = dayOfWeek === 0;
-  const needs = nTasks + nHabits + nMilestones;
+  const n = needsSummary(state, today, curWeek);
 
   // Now / next block.
   const nowMin = today.getHours() * 60 + today.getMinutes();
@@ -185,11 +175,8 @@ export default function TodayPanel({
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const chips: { id: string; text: string; alert?: boolean }[] = [
-    ...(isSunday ? [{ id: 'n-review', text: 'Sunday review', alert: true }] : []),
     { id: 'b-acts', text: activities.length === 0 ? 'No activities today' : left === 0 ? 'All activities done' : `${left} activit${left === 1 ? 'y' : 'ies'} left`, alert: left > 0 },
-    ...(nHabits ? [{ id: 'n-habits', text: `${nHabits} habit${nHabits === 1 ? '' : 's'} due`, alert: true }] : []),
-    ...(nTasks ? [{ id: 'n-tasks', text: `${nTasks} task${nTasks === 1 ? '' : 's'}`, alert: true }] : []),
-    ...(nMilestones ? [{ id: 'n-miles', text: `${nMilestones} milestone check-in${nMilestones === 1 ? '' : 's'}`, alert: true }] : []),
+    ...(n.total ? [{ id: 'b-needs', text: `${n.total} need${n.total === 1 ? 's' : ''} you`, alert: true }] : []),
   ];
 
   return (
@@ -267,17 +254,37 @@ export default function TodayPanel({
             ))}
         </Card>
 
-        <Card
-          id="b-needs"
-          title="Needs you"
-          badge={needs + (isSunday ? 1 : 0) === 0 ? 'Clear' : String(needs + (isSunday ? 1 : 0))}
-          alert={needs + (isSunday ? 1 : 0) > 0}
-        >
-          {needs === 0 && !isSunday && <p className="board-empty">Nothing waiting on you.</p>}
-          {isSunday && <div id="n-review"><SundayReview state={state} update={update} curWeek={curWeek} /></div>}
-          <div id="n-habits"><HabitList state={state} update={update} todayKey={todayKey} today={today} /></div>
-          <div id="n-tasks"><TaskList state={state} update={update} todayKey={todayKey} curWeek={curWeek} /></div>
-          <div id="n-miles"><MilestonePrompt state={state} update={update} todayKey={todayKey} today={today} limit={3} /></div>
+        <Card id="b-needs" title="Needs you" badge={n.total === 0 ? 'Clear' : String(n.total)} alert={n.total > 0}>
+          {n.total === 0 ? (
+            <p className="board-empty">Nothing waiting on you.</p>
+          ) : (
+            <div className="needs-sum">
+              {n.sunday && (
+                <button className="needs-row" onClick={() => onNavigate('needs')}>
+                  <b>Sunday review</b><span>Ready to write</span>
+                </button>
+              )}
+              {n.habits.length > 0 && (
+                <button className="needs-row" onClick={() => onNavigate('needs')}>
+                  <b>{n.habits.length} habit{n.habits.length === 1 ? '' : 's'} due</b>
+                  <span>{n.habits.map((h) => h.title).join(' · ')}</span>
+                </button>
+              )}
+              {n.tasks.length > 0 && (
+                <button className={'needs-row' + (n.overdueTasks ? ' late-row' : '')} onClick={() => onNavigate('needs')}>
+                  <b>{n.tasks.length} task{n.tasks.length === 1 ? '' : 's'}{n.overdueTasks ? `, ${n.overdueTasks} overdue` : ''}</b>
+                  <span>{n.tasks.map((t) => t.title).join(' · ')}</span>
+                </button>
+              )}
+              {n.milestones.length > 0 && (
+                <button className="needs-row" onClick={() => onNavigate('needs')}>
+                  <b>{n.milestones.length} milestone check-in{n.milestones.length === 1 ? '' : 's'}</b>
+                  <span>{[...new Set(n.milestones.map((m) => m.plan.name))].join(' · ')}</span>
+                </button>
+              )}
+              <button className="more-link" onClick={() => onNavigate('needs')}>Open Needs you →</button>
+            </div>
+          )}
         </Card>
 
         <Card id="b-life" title="Life">

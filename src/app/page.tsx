@@ -15,6 +15,8 @@ import PhasesPanel from '@/components/panels/PhasesPanel';
 import GoalsPanel from '@/components/panels/GoalsPanel';
 import HealthPanel from '@/components/panels/HealthPanel';
 import ChatPanel from '@/components/panels/ChatPanel';
+import NeedsPanel from '@/components/panels/NeedsPanel';
+import { needsSummary } from '@/lib/needs';
 import FamilyPanel from '@/components/panels/FamilyPanel';
 
 export default function Home() {
@@ -41,7 +43,7 @@ export default function Home() {
 
   return (
     <div className="app">
-      <Nav active={tab} onChange={setTab} />
+      <Nav active={tab} onChange={setTab} badges={ready ? { needs: needsSummary(state, today, curWeek).total } : {}} />
 
       <main className="main" id={'panel-' + tab}>
         {tab === 'today' ? (
@@ -64,6 +66,7 @@ export default function Home() {
         )}
         {tab === 'goals' && <GoalsPanel state={state} update={update} today={today} />}
         {tab === 'health' && <HealthPanel state={state} update={update} todayKey={todayKey} today={today} />}
+        {tab === 'needs' && <NeedsPanel state={state} update={update} todayKey={todayKey} today={today} curWeek={curWeek} />}
         {tab === 'chat' && <ChatPanel state={state} update={update} todayKey={todayKey} />}
         {tab === 'family' && <FamilyPanel state={state} update={update} todayKey={todayKey} today={today} />}
         {tab === 'timetable' && <TimetablePanel schedule={state.schedule} dayOfWeek={dayOfWeek} now={now} curWeek={curWeek} />}
