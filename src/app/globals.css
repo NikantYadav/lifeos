@@ -471,13 +471,46 @@ details.history-disclosure > summary::-webkit-details-marker { display: none; }
 .tx-amt.in { color: var(--go); }
 
 /* ---------- Family ---------- */
-.member { border-bottom: 1px solid var(--grid); }
-.member:last-child { border-bottom: none; }
-.member-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px 12px 16px; }
-.member-main { flex: 1 1 200px; min-width: 0; background: none; border: none; text-align: left; padding: 0; }
-.member-main b { font-family: var(--serif); font-size: 17px; font-weight: 500; display: block; }
-.member-actions { display: flex; gap: 8px; }
-.member-body { padding: 4px 16px 16px; }
+.birthday-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid var(--grid); font-size: 14.5px; }
+.birthday-row:last-child { border-bottom: none; }
+.birthday-row small { display: block; font-size: 12.5px; color: var(--soft); }
+.people { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.person { overflow: hidden; }
+.person.open { border-color: var(--faint); }
+.person-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 14px 10px; background: none; border: none; text-align: left; }
+.avatar { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--go-bg); color: var(--go); font-weight: 700; font-size: 14px; }
+.person-id { min-width: 0; }
+.person-id b { display: block; font-family: var(--serif); font-size: 18px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.person-id small { display: block; font-size: 12.5px; color: var(--soft); }
+.person-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
+.tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--sunk); color: var(--soft); }
+.tag.warn { background: var(--mid-bg); color: var(--mid); }
+.tag.bad { background: var(--no-bg); color: var(--no); }
+.person-actions { display: grid; grid-template-columns: 1fr 1.3fr .8fr; border-top: 1px solid var(--grid); }
+.person-actions button { background: none; border: none; min-height: 42px; font-size: 13.5px; font-weight: 600; color: var(--go); }
+.person-actions button + button { border-left: 1px solid var(--grid); }
+.person-actions button:hover:not(:disabled), .person-actions button.on { background: var(--hover); }
+.person-actions button:disabled { color: var(--faint); cursor: default; }
+.person-body { padding: 14px; border-top: 1px solid var(--grid); }
+.person-list { border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 14px; }
+.person-new { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin: 0 0 10px; }
+.person-new > input { flex: 1 1 180px; min-width: 0; }
+.empty-state + .person-new { margin-top: 10px; }
+.birthday-pick { display: flex; gap: 8px; align-items: center; }
+.birthday-pick select { flex: 1 1 0; min-width: 0; }
+.composer { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.composer > input:not(.composer-date), .composer-foot { align-self: stretch; }
+.composer .seg { margin: 0; max-width: 100%; }
+.composer .seg button { white-space: nowrap; }
+.composer-when { align-items: center; }
+.composer-days { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); }
+.composer-days input { width: 76px; }
+.composer-date { width: auto; max-width: 100%; }
+.composer-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.composer-foot small { font-size: 12.5px; color: var(--soft); }
+.composer-foot .btn { margin-left: auto; }
+.family .btn:disabled { opacity: .45; cursor: default; }
+.others-add { margin-top: 10px; }
 .item-row { display: flex; align-items: center; padding: 0 6px 0 16px; border-bottom: 1px solid var(--grid); }
 .item-row:last-child { border-bottom: none; }
 
