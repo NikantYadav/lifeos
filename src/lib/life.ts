@@ -1,5 +1,5 @@
 import { daysBetween, fromIso, iso } from './dates';
-import { AppState, FamilyMember, Goal, GoalArea, HealthLog, Transaction } from './types';
+import { AppState, FamilyItem, FamilyMember, Goal, GoalArea, HealthLog, Transaction } from './types';
 
 /* ---------- Money ---------- */
 
@@ -95,6 +95,25 @@ export function contactOverdue(m: FamilyMember, today: Date): boolean {
   if (!m.contactEveryDays) return false;
   const since = daysSinceContact(m, today);
   return since === null || since >= m.contactEveryDays;
+}
+
+/** How far ahead a dated reminder shows on Today. */
+export const REMINDER_WINDOW_DAYS = 7;
+
+/** Open, dated family items that are overdue or due within the window, soonest first. */
+export function upcomingReminders(state: AppState, today: Date): FamilyItem[] {
+  return state.familyItems
+    .filter((i) => !i.done && i.due && daysBetween(today, fromIso(i.due)) <= REMINDER_WINDOW_DAYS)
+    .sort((a, b) => a.due!.localeCompare(b.due!));
+}
+
+/** "Today", "Tomorrow", "2 d late", or the date with how far off it is. */
+export function dueLabel(due: string, today: Date): string {
+  const d = daysBetween(today, fromIso(due));
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Tomorrow';
+  if (d < 0) return `${-d} d late`;
+  return `${fromIso(due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, in ${d} d`;
 }
 
 /* ---------- Health ---------- */

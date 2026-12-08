@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { daysBetween, fromIso } from '@/lib/dates';
-import { contactOverdue, daysSinceContact, daysToBirthday } from '@/lib/life';
-import { AppState, FamilyMember, newId } from '@/lib/types';
+import { contactOverdue, daysSinceContact, daysToBirthday, dueLabel } from '@/lib/life';
+import { AppState, FamilyItem, FamilyMember, newId } from '@/lib/types';
+import ReminderRow from '../ReminderRow';
 
 type Update = (fn: (draft: AppState) => void) => void;
 
@@ -17,8 +18,11 @@ function birthdayText(m: FamilyMember, today: Date): string | null {
   return d === 0 ? `Birthday today (${label})` : d <= 30 ? `Birthday in ${d} d (${label})` : `Birthday ${label}`;
 }
 
-function MemberRow({ m, update, today, todayKey }: { m: FamilyMember; update: Update; today: Date; todayKey: string }) {
+function MemberRow({ m, reminders, update, today, todayKey }: { m: FamilyMember; reminders: FamilyItem[]; update: Update; today: Date; todayKey: string }) {
   const [open, setOpen] = useState(false);
+  const [reminder, setReminder] = useState('');
+  const [reminderDue, setReminderDue] = useState(todayKey);
+  const next = reminders.find((i) => i.due);
   const since = daysSinceContact(m, today);
   const overdue = contactOverdue(m, today);
   const bday = birthdayText(m, today);
@@ -30,6 +34,16 @@ function MemberRow({ m, update, today, todayKey }: { m: FamilyMember; update: Up
       if (x) fn(x);
     });
 
+  const addReminder = () => {
+    const title = reminder.trim();
+    if (!title || !reminderDue) return;
+    update((draft) => {
+      draft.familyItems.push({ id: newId(), title, memberId: m.id, due: reminderDue, done: false, createdAt: Date.now() });
+    });
+    setReminder('');
+    setReminderDue(todayKey);
+  };
+
   return (
     <div className="member">
       <div className="member-head">
@@ -40,13 +54,33 @@ function MemberRow({ m, update, today, todayKey }: { m: FamilyMember; update: Up
               .filter(Boolean).join(' · ')}
           </small>
           {bday && <small className={bdaySoon ? 'hot' : ''}>{bday}</small>}
+          {next && (
+            <small className={next.due! < todayKey ? 'late' : next.due === todayKey ? 'hot' : ''}>
+              {next.title} · {dueLabel(next.due!, today)}
+              {reminders.length > 1 ? ` · +${reminders.length - 1} more` : ''}
+            </small>
+          )}
         </button>
-        <button className={'btn ghost' + (overdue ? ' alert' : '')} onClick={() => mutate((x) => (x.lastContact = todayKey))}>
-          Spoke today
-        </button>
+        <div className="member-actions">
+          <button className="btn ghost" onClick={() => setOpen(true)}>Remind</button>
+          <button className={'btn ghost' + (overdue ? ' alert' : '')} onClick={() => mutate((x) => (x.lastContact = todayKey))}>
+            Spoke today
+          </button>
+        </div>
       </div>
       {open && (
         <div className="member-body">
+          <span className="lbl">Reminders</span>
+          {reminders.length > 0 && (
+            <div className="card list">
+              {reminders.map((i) => <ReminderRow key={i.id} item={i} today={today} update={update} removable />)}
+            </div>
+          )}
+          <div className="inline-add spaced">
+            <input value={reminder} placeholder={`Remind ${m.name} to…`} aria-label={`Reminder for ${m.name}`} onChange={(e) => setReminder(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addReminder()} />
+            <input type="date" value={reminderDue} onChange={(e) => setReminderDue(e.target.value)} aria-label="Reminder date" />
+            <button className="btn" onClick={addReminder}>Add reminder</button>
+          </div>
           <div className="field-grid">
             <div>
               <label className="lbl" htmlFor={`rel-${m.id}`}>Relation</label>
@@ -163,7 +197,7 @@ export default function FamilyPanel({ state, update, todayKey, today }: { state:
         <div className="empty-state"><b>Nobody added yet</b><span>Add the family and friends you want to stay close to. Birthdays and gentle contact nudges show on Today.</span></div>
       ) : (
         <div className="card list">
-          {members.map((m) => <MemberRow key={m.id} m={m} update={update} today={today} todayKey={todayKey} />)}
+          {members.map((m) => <MemberRow key={m.id} m={m} reminders={open.filter((i) => i.memberId === m.id)} update={update} today={today} todayKey={todayKey} />)}
         </div>
       )}
       <div className="inline-add spaced">

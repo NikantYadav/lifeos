@@ -8,6 +8,8 @@ import Glance from '../Glance';
 import { needsSummary } from '@/lib/needs';
 import type { Tab } from '../Nav';
 import SchedList from '../SchedList';
+import ReminderRow from '../ReminderRow';
+import { upcomingReminders } from '@/lib/life';
 import SkipReasonPrompt from '../SkipReasonPrompt';
 
 function getDay(state: AppState, key: string): DayEntry {
@@ -154,6 +156,7 @@ export default function TodayPanel({
   const ordered = [...activities].sort((a, b) => Number(!!day.c[a.key]) - Number(!!day.c[b.key]));
 
   const n = needsSummary(state, today, curWeek);
+  const reminders = now ? upcomingReminders(state, today) : [];
 
   // Now / next block.
   const nowMin = today.getHours() * 60 + today.getMinutes();
@@ -190,6 +193,20 @@ export default function TodayPanel({
           <button key={i} className={'att-chip' + (c.alert ? ' alert' : ' ok')} onClick={() => jump(c.id)}>{c.text}</button>
         ))}
       </nav>
+
+      {reminders.length > 0 && (
+        <div className="bcard reminders" id="b-reminders">
+          <div className="bcard-head">
+            <h2>Reminders</h2>
+            <button className="more-link" onClick={() => onNavigate('family')}>Family &amp; friends →</button>
+          </div>
+          <div className="bcard-body">
+            {reminders.map((i) => (
+              <ReminderRow key={i.id} item={i} who={state.familyMembers.find((m) => m.id === i.memberId)?.name} today={today} update={update} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="board-grid">
         <Card id="b-now" title={label ? label.split('.')[0] : 'Schedule'} badge={`Week ${week}`} bodyRef={schedRef}>
